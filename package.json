@@ -1,0 +1,63 @@
+{
+  "name": "india-hotel-bd",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:hotel-api": "tsx scripts/test-hotel-api.ts",
+    "test:sslcommerz": "tsx scripts/test-sslcommerz.ts",
+    "test:booking-inventory": "tsx scripts/test-booking-inventory.ts",
+    "test:booking-deletion": "tsx scripts/test-booking-deletion.ts",
+    "test:manual-booking-validation": "tsx scripts/test-manual-booking-validation.ts",
+    "test:user-deletion": "tsx scripts/test-user-deletion.ts",
+    "test:manual-mfs": "tsx scripts/test-manual-mfs.ts",
+    "test:auth-otp": "tsx scripts/test-auth-otp.ts",
+    "test:provider-adapters": "tsx scripts/test-provider-adapters.ts",
+    "test:production-safety": "tsx scripts/test-production-safety.ts",
+    "test:security": "tsx scripts/test-security.ts",
+    "db:migrate-passport-hashes": "tsx scripts/migrate-passport-hashes.ts",
+    "db:generate": "prisma generate",
+    "db:push": "prisma db push",
+    "db:setup": "prisma generate && prisma db push"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "@react-pdf/renderer": "^4.9.2",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
+    "cloudinary": "^2.11.0",
+    "framer-motion": "^15.0.2",
+    "india-location-data": "^1.0.0",
+    "jose": "^6.2.17",
+    "lucide-react": "^1.73.0",
+    "next": "^16.4.6",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-countup": "^6.5.3",
+    "react-dom": "^19.3.1",
+    "sonner": "^2.0.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.4.6",
+    "postcss": "^8",
+    "prisma": "^6.19.3",
+    "tailwindcss": "^3.4.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true
+  }
+}

@@ -1,0 +1,175 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum PaymentMethod {
+  BKASH              @map("bkash")
+  NAGAD              @map("nagad")
+  ROCKET             @map("rocket")
+  DEMO               @map("demo")
+  SSLCOMMERZ_SANDBOX @map("sslcommerz_sandbox")
+  CARD               @map("card")
+}
+
+enum PaymentStatus {
+  PENDING      @map("pending")
+  VERIFIED     @map("paid")
+  REJECTED     @map("rejected")
+  DEMO         @map("demo")
+  FAILED       @map("failed")
+  SANDBOX_PAID @map("sandbox_paid")
+  REFUNDED     @map("refunded")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model State {
+  id        String     @id @default(cuid())
+  name      String
+  code      String     @unique
+  districts District[]
+}
+
+model District {
+  id      String @id @default(cuid())
+  name    String
+  code    String @unique
+  stateId String
+  state   State  @relation(fields: [stateId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id                String    @id @default(cuid())
+  name              String
+  firstName         String?
+  lastName          String?
+  phone             String?   @unique
+  email             String?
+  supabaseAuthId    String?   @unique
+  address           String?
+  avatarUrl         String?
+  passportEncrypted Bytes?
+  passportHash      String?   @unique
+  passportVerified  Boolean   @default(false)
+  nidEncrypted      Bytes?
+  nidHash           String?   @unique
+  nidVerified       Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  bookings          Booking[]
+}
+
+model OtpChallenge {
+  id           String   @id @default(cuid())
+  phone        String   @unique
+  name         String
+  intent       String   @default("register")
+  passportHash String?
+  otpHash      String
+  expiresAt    DateTime
+  attempts     Int      @default(0)
+  createdAt    DateTime @default(now())
+}
+
+model Hotel {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  nameBn      String
+  state       String
+  district    String
+  city        String
+  address     String
+  description String
+  starRating  Int
+  rating      Float
+  reviewCount Int        @default(0)
+  image       String
+  images      String     @default("[]")
+  amenities   String
+  verified    Boolean    @default(true)
+  source      String     @default("custom")
+  createdAt   DateTime   @default(now())
+  rooms       RoomType[]
+  bookings    Booking[]
+}
+
+model RoomType {
+  id           String    @id @default(cuid())
+  hotelId      String
+  hotel        Hotel     @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  name         String
+  description  String
+  basePriceINR Decimal
+  maxGuests    Int       @default(2)
+  totalRooms   Int       @default(5)
+  bookings     Booking[]
+
+  @@index([hotelId])
+}
+
+model Booking {
+  id                String        @id @default(cuid())
+  bookingRef        String        @unique
+  userId            String
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hotelId           String
+  hotel             Hotel         @relation(fields: [hotelId], references: [id], onDelete: Restrict)
+  roomTypeId        String
+  room              RoomType      @relation(fields: [roomTypeId], references: [id], onDelete: Restrict)
+  checkIn           DateTime
+  checkOut          DateTime
+  guests            Int
+  nights            Int
+  guestName         String
+  guestPhone        String?
+  guestEmail        String?
+  paymentMethod     PaymentMethod
+  paymentStatus     PaymentStatus @default(PENDING)
+  transactionId     String?       @unique @map("paymentTransactionId")
+  senderNumber      String?       @map("paymentPayerPhone")
+  verifiedAt        DateTime?     @map("paymentVerifiedAt")
+  paymentVerifiedBy String?
+  bookingStatus     BookingStatus @default(PENDING)
+  adminNote         String?
+  status            String        @default("confirmed")
+  basePriceINR      Decimal
+  markupINR         Decimal
+  finalPriceINR     Decimal
+  displayPrice      Decimal
+  displayCurrency   String        @default("BDT")
+  exchangeRate      Decimal
+  createdAt         DateTime      @default(now())
+
+  @@index([userId, createdAt])
+  @@index([roomTypeId, status, checkIn, checkOut])
+  @@index([hotelId])
+  @@index([createdAt])
+}
+
+model RateLimitBucket {
+  id              String @id
+  windowStartedAt BigInt
+  attempts        Int
+
+  @@index([windowStartedAt])
+}
+
+model MarkupRule {
+  id         String   @id @default(cuid())
+  applyTo    String
+  targetId   String?
+  markupType String
+  value      Decimal
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}

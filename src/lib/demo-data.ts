@@ -1,0 +1,155 @@
+export const demoHotels = [
+  {
+    slug: "taj-bengal",
+    name: "Taj Bengal",
+    nameBn: "তাজ বেঙ্গল",
+    state: "West Bengal",
+    district: "Alipore",
+    city: "Kolkata",
+    address: "34B, Belvedere Road, Alipore, Kolkata",
+    description:
+      "A calm city retreat with gracious service, landscaped gardens and easy access to Kolkata's cultural landmarks.",
+    starRating: 5,
+    rating: 9.2,
+    reviewCount: 1284,
+    image:
+      "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=85",
+    amenities: ["WiFi", "Pool", "Spa", "Restaurant", "Breakfast"],
+    verified: true,
+    rooms: [
+      { name: "Deluxe King Room", description: "King bed · city or garden view", basePriceINR: 8800, maxGuests: 2 },
+      { name: "Luxury Suite", description: "Separate lounge · breakfast included", basePriceINR: 14800, maxGuests: 3 },
+    ],
+  },
+  {
+    slug: "the-lalit-great-eastern",
+    name: "The LaLiT Great Eastern",
+    nameBn: "দ্য ললিত গ্রেট ইস্টার্ন",
+    state: "West Bengal",
+    district: "Dalhousie",
+    city: "Kolkata",
+    address: "1, 2 & 3, Old Court House Street, Kolkata",
+    description:
+      "A landmark heritage hotel pairing classic architecture with a central location and contemporary comforts.",
+    starRating: 5,
+    rating: 8.8,
+    reviewCount: 964,
+    image:
+      "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1200&q=85",
+    amenities: ["WiFi", "Pool", "Restaurant", "Breakfast", "Parking"],
+    verified: true,
+    rooms: [
+      { name: "Heritage Deluxe", description: "Queen bed · heritage wing", basePriceINR: 7200, maxGuests: 2 },
+      { name: "Premier Room", description: "King bed · breakfast included", basePriceINR: 10400, maxGuests: 3 },
+    ],
+  },
+  {
+    slug: "park-prime-kolkata",
+    name: "The Park Kolkata",
+    nameBn: "দ্য পার্ক কলকাতা",
+    state: "West Bengal",
+    district: "Park Street",
+    city: "Kolkata",
+    address: "17, Park Street, Kolkata",
+    description:
+      "A design-forward stay on the iconic Park Street, close to the city's best dining and nightlife.",
+    starRating: 5,
+    rating: 8.5,
+    reviewCount: 736,
+    image:
+      "https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=1200&q=85",
+    amenities: ["WiFi", "Pool", "Gym", "Restaurant", "Spa"],
+    verified: true,
+    rooms: [
+      { name: "Luxury Room", description: "King bed · city view", basePriceINR: 6400, maxGuests: 2 },
+      { name: "Deluxe Suite", description: "Lounge area · breakfast included", basePriceINR: 11200, maxGuests: 3 },
+    ],
+  },
+  {
+    slug: "shanti-homestay",
+    name: "Shanti Homestay",
+    nameBn: "শান্তি হোমস্টে",
+    state: "West Bengal",
+    district: "Salt Lake",
+    city: "Kolkata",
+    address: "Salt Lake Sector 1, Kolkata",
+    description:
+      "A welcoming, family-run homestay with easy transport links and a relaxed neighbourhood feel.",
+    starRating: 3,
+    rating: 7.8,
+    reviewCount: 212,
+    image:
+      "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=1200&q=85",
+    amenities: ["WiFi", "Breakfast", "Parking"],
+    verified: true,
+    rooms: [
+      { name: "Comfort Double Room", description: "Double bed · breakfast included", basePriceINR: 2800, maxGuests: 2 },
+    ],
+  },
+  {
+    slug: "rajasthali-jaipur",
+    name: "Rajasthali Resort",
+    nameBn: "রাজস্থালি রিসোর্ট",
+    state: "Rajasthan",
+    district: "Kukas",
+    city: "Jaipur",
+    address: "Delhi-Jaipur Expressway, Kukas, Jaipur",
+    description:
+      "A resort escape near Jaipur with colourful interiors, open-air dining and a generous pool.",
+    starRating: 4,
+    rating: 8.7,
+    reviewCount: 508,
+    image:
+      "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=85",
+    amenities: ["WiFi", "Pool", "Spa", "Restaurant", "Parking"],
+    verified: true,
+    rooms: [
+      { name: "Courtyard Room", description: "Queen bed · garden view", basePriceINR: 5200, maxGuests: 2 },
+      { name: "Royal Suite", description: "Private balcony · breakfast included", basePriceINR: 9800, maxGuests: 4 },
+    ],
+  },
+  {
+    slug: "lake-view-udaipur",
+    name: "Lake View Boutique Hotel",
+    nameBn: "লেক ভিউ বুটিক হোটেল",
+    state: "Rajasthan",
+    district: "Ambamata",
+    city: "Udaipur",
+    address: "Ambamata, near Fateh Sagar Lake, Udaipur",
+    description:
+      "An intimate boutique stay with lake-facing rooms and a rooftop restaurant in the City of Lakes.",
+    starRating: 4,
+    rating: 9.0,
+    reviewCount: 389,
+    image:
+      "https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1200&q=85",
+    amenities: ["WiFi", "Restaurant", "Breakfast", "Parking"],
+    verified: true,
+    rooms: [
+      { name: "Lake View Room", description: "Queen bed · lake view", basePriceINR: 7600, maxGuests: 2 },
+      { name: "Family Suite", description: "Two bedrooms · breakfast included", basePriceINR: 12600, maxGuests: 4 },
+    ],
+  },
+  {
+    slug: "karol-bagh-delhi",
+    name: "The Metropolitan Delhi",
+    nameBn: "দ্য মেট্রোপলিটন দিল্লি",
+    state: "Delhi",
+    district: "Karol Bagh",
+    city: "Delhi",
+    address: "15, Barakhamba Road, New Delhi",
+    description:
+      "A central city hotel with comfortable rooms, an outdoor pool and convenient metro connections.",
+    starRating: 4,
+    rating: 8.3,
+    reviewCount: 642,
+    image:
+      "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1200&q=85",
+    amenities: ["WiFi", "Pool", "Gym", "Restaurant", "Parking"],
+    verified: true,
+    rooms: [
+      { name: "Deluxe Room", description: "King bed · city view", basePriceINR: 6100, maxGuests: 2 },
+      { name: "Executive Suite", description: "Separate lounge · breakfast included", basePriceINR: 10400, maxGuests: 3 },
+    ],
+  },
+];
