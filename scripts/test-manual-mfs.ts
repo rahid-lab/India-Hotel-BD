@@ -8,6 +8,7 @@ import { isPaymentMethodConfigured } from "../src/lib/payment-config";
 const originalEnabled = process.env.MFS_MANUAL_PAYMENTS_ENABLED;
 const originalExchangeRateKey = process.env.EXCHANGERATE_API_KEY;
 const receiverEnvKeys = [
+  "MFS_RECEIVER_NUMBER",
   "MFS_BKASH_RECEIVER_NUMBER",
   "MFS_NAGAD_RECEIVER_NUMBER",
   "MFS_ROCKET_RECEIVER_NUMBER",
@@ -24,20 +25,28 @@ try {
   process.env.EXCHANGERATE_API_KEY = "your_exchangerate_api_key";
   receiverEnvKeys.forEach((key) => delete process.env[key]);
   const methods = ["BKASH", "NAGAD", "ROCKET"] as const;
-  const defaultReceivers = methods.map(getMfsReceiverNumber);
-  assert.equal(defaultReceivers.every((receiver) => receiver === defaultReceivers[0]), true);
-  assert.equal(methods.every(isPaymentMethodConfigured), true);
+  assert.deepEqual(methods.map(getMfsReceiverNumber), ["", "", ""]);
+  assert.equal(methods.every(isPaymentMethodConfigured), false);
   assert.equal(isManualMfsConfigured(), false);
 
   process.env.EXCHANGERATE_API_KEY = "fixture-exchange-key";
+  assert.equal(isManualMfsConfigured(), false);
+  process.env.MFS_RECEIVER_NUMBER = "01712345678";
+  assert.equal(methods.every(isPaymentMethodConfigured), true);
   assert.equal(isManualMfsConfigured(), true);
-  for (const key of receiverEnvKeys) process.env[key] = "01712345678";
-  assert.equal(getMfsReceiverNumber("BKASH"), "01712345678");
+
+  process.env.MFS_BKASH_RECEIVER_NUMBER = "01812345678";
+  assert.equal(getMfsReceiverNumber("BKASH"), "01812345678");
+  assert.equal(getMfsReceiverNumber("NAGAD"), "01712345678");
   assert.equal(isManualMfsConfigured(), true);
   process.env.MFS_NAGAD_RECEIVER_NUMBER = "12345";
   assert.equal(isManualMfsConfigured(), false);
-  for (const key of receiverEnvKeys) process.env[key] = "01712345678";
+  process.env.MFS_NAGAD_RECEIVER_NUMBER = "01712345678";
   assert.equal(isManualMfsConfigured(), true);
+
+  process.env.MFS_RECEIVER_NUMBER = "12345";
+  delete process.env.MFS_BKASH_RECEIVER_NUMBER;
+  assert.equal(isManualMfsConfigured(), false);
   process.env.MFS_MANUAL_PAYMENTS_ENABLED = "false";
   assert.equal(isManualMfsConfigured(), false);
 

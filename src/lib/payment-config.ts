@@ -1,19 +1,14 @@
-const DEFAULT_RECEIVING_NUMBER = "01775197019";
-
 export const PAYMENT_METHODS = {
   BKASH: {
     label: "bKash",
-    receivingNumber: DEFAULT_RECEIVING_NUMBER,
     instruction: "Send Money only. Do not use Cash Out.",
   },
   NAGAD: {
     label: "Nagad",
-    receivingNumber: DEFAULT_RECEIVING_NUMBER,
     instruction: "Send Money only. Do not use Cash Out.",
   },
   ROCKET: {
     label: "Rocket",
-    receivingNumber: DEFAULT_RECEIVING_NUMBER,
     instruction: "Send Money only. Do not use Cash Out.",
   },
 } as const;
@@ -38,9 +33,13 @@ export function getPaymentMethodInfo(method: string): PaymentMethodInfo | undefi
   const normalized = method.toUpperCase();
   if (!Object.prototype.hasOwnProperty.call(PAYMENT_METHODS, normalized)) return undefined;
   const key = normalized as ManualPaymentMethod;
+  const receivingNumber =
+    process.env[RECEIVER_ENV_KEYS[key]]?.trim() ||
+    process.env.MFS_RECEIVER_NUMBER?.trim() ||
+    "";
   return {
     ...PAYMENT_METHODS[key],
-    receivingNumber: process.env[RECEIVER_ENV_KEYS[key]]?.trim() || PAYMENT_METHODS[key].receivingNumber,
+    receivingNumber,
   };
 }
 
