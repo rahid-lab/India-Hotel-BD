@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { SearchForm } from "@/components/search-form";
 import { FeaturedHotels } from "@/components/featured-hotels";
 
@@ -36,7 +37,23 @@ const features = [
   { icon: "↗", title: "সহজ বুকিং", body: "সহজ ধাপে বুকিং করুন এবং ড্যাশবোর্ডে পরিচালনা করুন।" },
 ];
 
-export default function Home() {
+type HomeProps = {
+  searchParams: Promise<{
+    code?: string | string[];
+    next?: string | string[];
+  }>;
+};
+
+export default async function Home({ searchParams }: HomeProps) {
+  const params = await searchParams;
+  if (typeof params.code === "string") {
+    const callbackParams = new URLSearchParams({ code: params.code });
+    if (typeof params.next === "string") {
+      callbackParams.set("next", params.next);
+    }
+    redirect(`/auth/callback?${callbackParams.toString()}`);
+  }
+
   return (
     <>
       <section className="hero">
