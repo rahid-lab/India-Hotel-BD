@@ -11,6 +11,7 @@ import {
 } from "@/lib/hotel-api";
 import { applyMarkupToHotel } from "@/lib/markup";
 import { prisma } from "@/lib/prisma";
+import { getPrismaErrorDetails } from "@/lib/prisma-diagnostics";
 import { ensureSeeded, serializeHotel } from "@/lib/hotels";
 import { withPerformanceTiming } from "@/lib/performance";
 
@@ -394,10 +395,7 @@ export async function GET(request: Request) {
   try {
     return await getHotels(request);
   } catch (error) {
-    console.error(
-      "Could not load hotel listings:",
-      error instanceof Error ? error.message : "Unknown error",
-    );
+    console.error("Could not load hotel listings:", getPrismaErrorDetails(error));
     return NextResponse.json(
       { error: "হোটেলের তালিকা লোড করা যায়নি। সার্ভারের ডেটাবেস সংযোগ পরীক্ষা করুন।" },
       { status: 503, headers: { "Cache-Control": "no-store" } },

@@ -8,6 +8,7 @@ const currencySymbols: Record<Currency, string> = { BDT: "৳", INR: "₹", USD:
 type CurrencyContextValue = {
   currency: Currency;
   setCurrency: (currency: Currency) => void;
+  exchangeRates: Record<Currency, number> | null;
   formatPrice: (inr: number, maximumFractionDigits?: number) => string;
   formatInrPrice: (amount: number, maximumFractionDigits?: number) => string;
   rateStatus: "loading" | "ready" | "error";
@@ -47,6 +48,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
     () => ({
       currency,
       rateStatus,
+      exchangeRates,
       setCurrency(next) {
         setCurrencyState(next);
       },

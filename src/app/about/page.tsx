@@ -44,10 +44,6 @@ const stats = [
   { end: 4.5, decimals: 1, suffix: "/৫", label: "গড় রেটিং" },
 ];
 
-// TODO: Add more team members as team grows
-const founderAvatar =
-  "https://ui-avatars.com/api/?name=Rahid+Hasan+Rahi&size=256&background=1E40AF&color=fff&bold=true&font-size=0.33";
-
 export default function AboutPage() {
   return (
     <div className="about-page">
@@ -148,13 +144,15 @@ export default function AboutPage() {
           <div className="mx-auto max-w-6xl">
             <h2 className="mb-8 text-center text-3xl font-bold text-blue-700">প্রতিষ্ঠাতা</h2>
             <ShadowCard className="mx-auto max-w-2xl p-8 text-center">
-              <Image
-                src={founderAvatar}
-                alt="Rahid Hasan Rahi"
-                width={128}
-                height={128}
-                className="mx-auto mb-4 h-32 w-32 rounded-full"
-              />
+              <div className="founder-photo-frame">
+                <Image
+                  src="/images/rahid-hasan-rahi.png"
+                  alt="Rahid Hasan Rahi"
+                  width={128}
+                  height={128}
+                  className="founder-photo rounded-full border-4 border-white object-cover object-top"
+                />
+              </div>
               <h3 className="text-2xl font-bold text-blue-700">Rahid Hasan Rahi</h3>
               <p className="mt-1 text-base font-semibold text-emerald-700">
                 India Hotel BD-এর প্রতিষ্ঠাতা ও প্রধান নির্বাহী

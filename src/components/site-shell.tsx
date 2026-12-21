@@ -52,7 +52,7 @@ async function requestHeaderUser() {
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const { currency, setCurrency, rateStatus } = useCurrency();
+  const { currency, setCurrency } = useCurrency();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -176,22 +176,24 @@ export function SiteHeader() {
           <Link href="/about" onClick={() => { setMenuOpen(false); setAccountMenuOpen(false); }}>আমাদের সম্পর্কে</Link>
           <Link href="/register" onClick={() => { setMenuOpen(false); setAccountMenuOpen(false); }}>নিবন্ধন</Link>
           <Link href="/#destinations" onClick={() => { setMenuOpen(false); setAccountMenuOpen(false); }}>গন্তব্য</Link>
+          <div className="nav-currency">
+            <label className="sr-only" htmlFor="currency-select">মুদ্রা</label>
+            <select
+              id="currency-select"
+              className="select-small"
+              value={currency}
+              onChange={(event) => {
+                setCurrency(event.target.value as typeof currency);
+                setMenuOpen(false);
+              }}
+            >
+              <option value="BDT">BDT ৳</option>
+              <option value="INR">INR ₹</option>
+              <option value="USD">USD $</option>
+            </select>
+          </div>
         </nav>
         <div className="nav-actions">
-          <label className="sr-only" htmlFor="currency-select">মুদ্রা</label>
-          <select
-            id="currency-select"
-            className="select-small"
-            value={currency}
-            onChange={(event) => setCurrency(event.target.value as typeof currency)}
-          >
-            <option value="BDT">BDT ৳</option>
-            <option value="INR">INR ₹</option>
-            <option value="USD">USD $</option>
-          </select>
-          {rateStatus === "error" && (
-            <span className="nav-auth-checking" role="status">মুদ্রার হার অনুপলব্ধ</span>
-          )}
           {authState.status === "loading" ? (
             <span className="nav-auth-checking" role="status">অ্যাকাউন্ট যাচাই…</span>
           ) : authState.status === "signed-out" ? (
@@ -288,6 +290,19 @@ export function SiteHeader() {
   );
 }
 
+export function ExchangeRateTopbar() {
+  const { exchangeRates, rateStatus } = useCurrency();
+  const rate = exchangeRates?.BDT;
+  const rateText =
+    rateStatus === "ready" && rate !== undefined
+      ? `১ INR ≈ ${new Intl.NumberFormat("bn-BD", { maximumFractionDigits: 2 }).format(rate)} BDT`
+      : rateStatus === "loading"
+        ? "মুদ্রার হার দেখা হচ্ছে…"
+        : "মুদ্রার হার অনুপলব্ধ";
+
+  return <span className="topbar-rate" aria-live="polite">{rateText}</span>;
+}
+
 export function SiteFooter() {
   return (
     <footer className="site-footer">
@@ -298,10 +313,13 @@ export function SiteFooter() {
               <span className="brand-mark">🏨</span>
               <span>India Hotel BD</span>
             </Link>
-            <p>বাংলাদেশ থেকে ভারত ভ্রমণ—হোটেল খোঁজা ও বুকিং এখন সহজ, স্বচ্ছ এবং নিশ্চিন্ত।</p>
+            <p>বাংলাদেশ থেকে ভারত ভ্রমণের জন্য হোটেল খোঁজা, মূল্য তুলনা ও বুকিং সহায়তা—এক জায়গায়।</p>
+            <Link className="footer-explore" href="/hotels">
+              হোটেল খুঁজুন <span aria-hidden="true">→</span>
+            </Link>
           </div>
           <div className="footer-col">
-            <h4>আরও খুঁজুন</h4>
+            <h4>জনপ্রিয় গন্তব্য</h4>
             <div className="footer-links">
               <Link href="/hotels">সব হোটেল</Link>
               <Link href="/hotels?city=Kolkata">কলকাতা</Link>
@@ -311,21 +329,23 @@ export function SiteFooter() {
           <div className="footer-col">
             <h4>সহায়তা</h4>
             <div className="footer-links">
-              <a href="mailto:support@indiahotelbd.example">যোগাযোগ</a>
+              <Link href="/about">যোগাযোগ</Link>
               <Link href="/#about">বুকিং সহায়তা</Link>
+              <Link href="/about">আমাদের সম্পর্কে</Link>
             </div>
           </div>
           <div className="footer-col">
-            <h4>নিরাপদ ভ্রমণ</h4>
+            <h4>সেবার সুবিধা</h4>
             <div className="footer-links">
-              <span>সহজ অ্যাকাউন্ট ও বুকিং পরিচালনা</span>
-              <span>মূল্য আগে থেকেই স্পষ্ট</span>
-              <span>সহজ বুকিং পরিচালনা</span>
+              <span>বুকিংয়ের আগে স্পষ্ট মূল্য</span>
+              <span>সহজে হোটেল খোঁজা ও তুলনা</span>
+              <span>ড্যাশবোর্ডে বুকিং পরিচালনা</span>
             </div>
           </div>
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} India Hotel BD. সর্বস্বত্ব সংরক্ষিত।</span>
+          <span>বাংলাদেশি ভ্রমণকারীদের জন্য ভারত ভ্রমণ সহায়তা</span>
         </div>
       </div>
     </footer>

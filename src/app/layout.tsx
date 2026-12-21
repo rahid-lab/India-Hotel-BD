@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Noto_Sans_Bengali, Playfair_Display } from "next/font/google";
 import "./globals.css";
-import { SiteFooter, SiteHeader } from "@/components/site-shell";
+import { ExchangeRateTopbar, SiteFooter, SiteHeader } from "@/components/site-shell";
 import { CurrencyProvider } from "@/components/currency-provider";
 import { RevealOnScroll } from "@/components/reveal-on-scroll";
 import PageTransition from "@/components/ui/PageTransition";
@@ -47,8 +47,8 @@ export default function RootLayout({
         <CurrencyProvider>
           <div className="topbar">
             <div className="container topbar-inner">
-              <span>বাংলাদেশি ভ্রমণকারীদের জন্য বিশ্বস্ত ভারত হোটেল বুকিং</span>
-              <span>প্রতি মূল্যে স্বচ্ছতা · নিরাপদ বুকিং</span>
+              <span className="topbar-tagline">বাংলাদেশি ভ্রমণকারীদের জন্য বিশ্বস্ত ভারত হোটেল বুকিং</span>
+              <ExchangeRateTopbar />
             </div>
           </div>
           <SiteHeader />
