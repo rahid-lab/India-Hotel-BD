@@ -161,7 +161,10 @@ export function LoginForm({ mode = "login" }: LoginFormProps) {
       const { error: signInError } = await createClient().auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${window.location.origin}${callbackPath}`,
+          redirectTo: new URL(
+            callbackPath,
+            process.env.NEXT_PUBLIC_APP_URL?.trim() || window.location.origin,
+          ).toString(),
           queryParams: { prompt: "select_account" },
         },
       });
