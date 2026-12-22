@@ -12,6 +12,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { parseApiResponse } from "@/lib/api-response";
+import { isCloudinaryImageUrl } from "@/lib/cloudinary-image-url";
 
 type UserProfile = {
   firstName: string;
@@ -30,6 +31,41 @@ type ProfileForm = {
   address: string;
   nid: string;
 };
+
+type PhotoUploadSignature = {
+  signature: string;
+  timestamp: number;
+  folder: string;
+  publicId: string;
+  apiKey: string;
+  cloudName: string;
+};
+
+function isPhotoUploadSignature(value: unknown): value is PhotoUploadSignature {
+  return typeof value === "object" &&
+    value !== null &&
+    "signature" in value && typeof value.signature === "string" &&
+    "timestamp" in value && typeof value.timestamp === "number" &&
+    "folder" in value && typeof value.folder === "string" &&
+    "publicId" in value && typeof value.publicId === "string" &&
+    "apiKey" in value && typeof value.apiKey === "string" &&
+    "cloudName" in value && typeof value.cloudName === "string";
+}
+
+function getUploadError(value: unknown, fallback: string) {
+  if (
+    typeof value === "object" &&
+    value !== null &&
+    "error" in value &&
+    typeof value.error === "object" &&
+    value.error !== null &&
+    "message" in value.error &&
+    typeof value.error.message === "string"
+  ) {
+    return value.error.message;
+  }
+  return fallback;
+}
 
 export function ProfileContent() {
   const router = useRouter();
@@ -157,12 +193,69 @@ export function ProfileContent() {
     }
 
     setUploadingPhoto(true);
-    const body = new FormData();
-    body.append("photo", photo);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 30_000);
     try {
+      const signatureResponse = await fetch("/api/me/profile/photo/signature", {
+        method: "POST",
+        signal: controller.signal,
+      });
+      const signatureData = await parseApiResponse<unknown>(
+        signatureResponse,
+        "ছবি আপলোডের অনুমতি পাওয়া যায়নি।",
+      );
+      if (!signatureResponse.ok) {
+        throw new Error(getUploadError(signatureData, "ছবি আপলোডের অনুমতি পাওয়া যায়নি।"));
+      }
+      if (!isPhotoUploadSignature(signatureData)) {
+        throw new Error("ছবি আপলোডের নিরাপদ সেটিং পাওয়া যায়নি।");
+      }
+
+      const uploadBody = new FormData();
+      uploadBody.set("file", photo);
+      uploadBody.set("api_key", signatureData.apiKey);
+      uploadBody.set("timestamp", String(signatureData.timestamp));
+      uploadBody.set("folder", signatureData.folder);
+      uploadBody.set("public_id", signatureData.publicId);
+      uploadBody.set("transformation", "c_thumb,g_face,h_256,w_256");
+      uploadBody.set("overwrite", "true");
+      uploadBody.set("invalidate", "true");
+      uploadBody.set("signature", signatureData.signature);
+
+      const cloudinaryResponse = await fetch(
+        `https://api.cloudinary.com/v1_1/${encodeURIComponent(signatureData.cloudName)}/image/upload`,
+        { method: "POST", body: uploadBody, signal: controller.signal },
+      );
+      const cloudinaryResult: unknown = await cloudinaryResponse.json().catch(() => null);
+      if (!cloudinaryResponse.ok) {
+        throw new Error(getUploadError(cloudinaryResult, "Cloudinary-তে ছবি আপলোড করা যায়নি।"));
+      }
+      if (
+        typeof cloudinaryResult !== "object" ||
+        cloudinaryResult === null ||
+        !("secure_url" in cloudinaryResult) ||
+        typeof cloudinaryResult.secure_url !== "string"
+      ) {
+        throw new Error("Cloudinary থেকে প্রোফাইল ছবির URL পাওয়া যায়নি।");
+      }
+
+      if (!isCloudinaryImageUrl(
+        cloudinaryResult.secure_url,
+        signatureData.cloudName,
+        `${signatureData.folder}/${signatureData.publicId}`,
+      )) {
+        throw new Error("Cloudinary থেকে প্রোফাইল ছবির নিরাপদ URL পাওয়া যায়নি।");
+      }
+      const uploadedAvatarUrl = cloudinaryResult.secure_url;
+
       const response = await fetch("/api/me/profile/photo", {
         method: "POST",
-        body,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          avatarUrl: uploadedAvatarUrl,
+          publicId: signatureData.publicId,
+        }),
+        signal: controller.signal,
       });
       const result = await parseApiResponse<{
         avatarUrl?: string;
@@ -180,12 +273,15 @@ export function ProfileContent() {
       toast.success("প্রোফাইল ছবি আপডেট হয়েছে");
     } catch (caught) {
       const message =
-        caught instanceof Error
+        controller.signal.aborted
+          ? "ছবি আপলোডে সময় বেশি লাগছে। নেটওয়ার্ক দেখে আবার চেষ্টা করুন।"
+          : caught instanceof Error
           ? caught.message
           : "প্রোফাইল ছবি আপলোড করা যায়নি।";
       setError(message);
       toast.error(message);
     } finally {
+      window.clearTimeout(timeout);
       setUploadingPhoto(false);
       input.value = "";
     }

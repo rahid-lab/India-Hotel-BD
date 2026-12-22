@@ -12,6 +12,7 @@ import { createClient as createSupabaseServerClient } from "@/lib/supabase/serve
 
 const SESSION_COOKIE = "ihbd_session";
 const DEVELOPMENT_SECRET = "india-hotel-bd-local-development-session-secret";
+export const USER_SESSION_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 
 function looksLikePlaceholder(value: string) {
   return /^(replace[-_ ]with|change[-_ ]me|your[-_ ]|set[-_ ]me)/i.test(value.trim());
@@ -127,7 +128,7 @@ export async function createSession(payload: {
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)
     .setIssuedAt()
-    .setExpirationTime(payload.role === "admin" ? "8h" : "7d")
+    .setExpirationTime(payload.role === "admin" ? "8h" : "30d")
     .sign(getSecret());
 }
 

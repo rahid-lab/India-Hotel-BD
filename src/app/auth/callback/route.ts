@@ -1,7 +1,11 @@
 import { Prisma } from "@prisma/client";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
-import { createSession, sessionCookieName } from "@/lib/security";
+import {
+  createSession,
+  sessionCookieName,
+  USER_SESSION_MAX_AGE_SECONDS,
+} from "@/lib/security";
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
 
@@ -110,25 +114,30 @@ export async function GET(request: Request) {
   const destination = getDestination(request);
   const supabase = await createClient();
   const code = url.searchParams.get("code");
+  let user: SupabaseUser | null = null;
 
   if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
       console.error("Supabase auth code exchange failed:", error.message);
       return NextResponse.redirect(new URL("/login?error=auth_failed", url.origin));
     }
+    user = data.user;
   }
 
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) {
-    if (error && error.name !== "AuthSessionMissingError") {
-      console.error("Supabase auth callback could not verify user:", error.message);
+  if (!user) {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) {
+      if (error && error.name !== "AuthSessionMissingError") {
+        console.error("Supabase auth callback could not verify user:", error.message);
+      }
+      return NextResponse.redirect(new URL("/login?error=auth_failed", url.origin));
     }
-    return NextResponse.redirect(new URL("/login?error=auth_failed", url.origin));
+    user = data.user;
   }
 
   try {
-    const profile = await syncProfile(data.user);
+    const profile = await syncProfile(user);
     const token = await createSession({
       sub: profile.id,
       role: "user",
@@ -140,7 +149,7 @@ export async function GET(request: Request) {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 7 * 24 * 60 * 60,
+      maxAge: USER_SESSION_MAX_AGE_SECONDS,
     });
     return response;
   } catch (error) {

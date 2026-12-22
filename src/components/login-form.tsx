@@ -17,6 +17,9 @@ function getCallbackError(code: string | null) {
   if (code === "profile_failed") {
     return "অ্যাকাউন্ট তৈরি করা যায়নি। একই ইমেইলে একাধিক পুরোনো অ্যাকাউন্ট থাকলে সহায়তার সাথে যোগাযোগ করুন।";
   }
+  if (code === "auth_failed") {
+    return "Google লগইন যাচাই করা যায়নি। Chrome বা Safari-তে সাইটটি খুলে আবার চেষ্টা করুন।";
+  }
   if (code) return "লগইন সম্পন্ন হয়নি। আবার চেষ্টা করুন।";
   return "";
 }
@@ -44,6 +47,7 @@ export function LoginForm({ mode = "login" }: LoginFormProps) {
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"details" | "otp">("details");
   const [busy, setBusy] = useState(false);
+  const [googlePending, setGooglePending] = useState(false);
   const [message, setMessage] = useState("");
   const [demoMode, setDemoMode] = useState(false);
   const [error, setError] = useState(() =>
@@ -156,9 +160,17 @@ export function LoginForm({ mode = "login" }: LoginFormProps) {
 
   async function signInWithGoogle() {
     setBusy(true);
+    setGooglePending(true);
     setError("");
+    let timedOut = false;
+    const requestTimeout = window.setTimeout(() => {
+      timedOut = true;
+      setBusy(false);
+      setGooglePending(false);
+      setError("Google-এ সংযোগ পেতে দেরি হচ্ছে। নেটওয়ার্ক দেখে Chrome বা Safari-তে আবার চেষ্টা করুন।");
+    }, 20_000);
     try {
-      const { error: signInError } = await createClient().auth.signInWithOAuth({
+      const { data, error: signInError } = await createClient().auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo: new URL(
@@ -166,16 +178,33 @@ export function LoginForm({ mode = "login" }: LoginFormProps) {
             process.env.NEXT_PUBLIC_APP_URL?.trim() || window.location.origin,
           ).toString(),
           queryParams: { prompt: "select_account" },
+          skipBrowserRedirect: true,
         },
       });
       if (signInError) throw signInError;
+      window.clearTimeout(requestTimeout);
+      if (timedOut) return;
+      if (!data.url) throw new Error("Google লগইন লিংক তৈরি হয়নি। আবার চেষ্টা করুন।");
+
+      window.setTimeout(() => {
+        const loginPath = isRegister ? "/register" : "/login";
+        if (document.visibilityState === "visible" && window.location.pathname === loginPath) {
+          setBusy(false);
+          setGooglePending(false);
+          setError("Google লগইন শুরু হয়নি। পপ-আপ/রিডাইরেক্ট অনুমতি দিয়ে Chrome বা Safari-তে আবার চেষ্টা করুন।");
+        }
+      }, 20_000);
+      window.location.assign(data.url);
     } catch (caught) {
+      window.clearTimeout(requestTimeout);
+      if (timedOut) return;
       setError(
         caught instanceof Error
           ? caught.message
           : "Google দিয়ে লগইন শুরু করা যায়নি।",
       );
       setBusy(false);
+      setGooglePending(false);
     }
   }
 
@@ -229,7 +258,9 @@ export function LoginForm({ mode = "login" }: LoginFormProps) {
                 onClick={() => void signInWithGoogle()}
               >
                 <BrandIcon brand="google" size={19} />
-                Google দিয়ে {isRegister ? "নিবন্ধন" : "লগইন"} করুন
+                {googlePending
+                  ? "Google-এ সংযোগ করা হচ্ছে…"
+                  : `Google দিয়ে ${isRegister ? "নিবন্ধন" : "লগইন"} করুন`}
               </button>
               <div className="auth-method-switch" role="group" aria-label="লগইন পদ্ধতি">
                 <button

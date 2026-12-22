@@ -137,7 +137,7 @@ export function HotelCard({ hotel, priority = false }: { hotel: HotelCardData; p
             </div>
             <div className="price-actions">
               <Link className="btn btn-outline" href={`/hotels/${hotel.slug}`}>বিস্তারিত</Link>
-              <button className="btn btn-primary" onClick={() => router.push(`/hotels/${hotel.slug}`)}>
+              <button className="btn btn-primary btn-booking" onClick={() => router.push(`/hotels/${hotel.slug}`)}>
                 বুক করুন →
               </button>
             </div>

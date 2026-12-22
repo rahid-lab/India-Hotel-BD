@@ -7,6 +7,9 @@ import {
   hashPassport,
   hashRateLimitKey,
   maskNid,
+  createSession,
+  verifySession,
+  USER_SESSION_MAX_AGE_SECONDS,
 } from "../src/lib/security";
 import { consumeRateLimit } from "../src/lib/rate-limit";
 import { prisma } from "../src/lib/prisma";
@@ -27,6 +30,22 @@ async function main() {
   assert.equal(hashNid(` ${nid.slice(0, 5)} ${nid.slice(5)} `), hashNid(nid));
   assert.notEqual(hashNid(nid), hashNid("1234567890124"));
   assert.equal(maskNid(nid), "*********0123");
+
+  const sessionToken = await createSession({
+    sub: "test-user",
+    role: "user",
+    name: "Test User",
+  });
+  const sessionClaims = JSON.parse(
+    Buffer.from(sessionToken.split(".")[1], "base64url").toString("utf8"),
+  ) as { iat: number; exp: number };
+  assert.equal(USER_SESSION_MAX_AGE_SECONDS, 30 * 24 * 60 * 60);
+  assert.equal(sessionClaims.exp - sessionClaims.iat, USER_SESSION_MAX_AGE_SECONDS);
+  assert.deepEqual(await verifySession(sessionToken), {
+    id: "test-user",
+    role: "user",
+    name: "Test User",
+  });
 
   const scope = `test-${randomUUID()}`;
   const key = "test-client";

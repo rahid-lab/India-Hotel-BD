@@ -426,7 +426,7 @@ export function CheckoutForm({
               <div className="notice" role="status">{manualMfsSetupMessage}</div>
             )}
             {error && <p className="error-text" role="alert">{error}</p>}
-            <button className="btn btn-primary btn-block" type="submit" disabled={
+            <button className="btn btn-primary btn-booking btn-block" type="submit" disabled={
               busy ||
               (hotel.source !== "custom" && !canTestSnapshot && !isManualMfsFlow) ||
               (hotel.source === "custom" && !demoPaymentEnabled && !sandboxPaymentEnabled && !isManualMfsFlow) ||

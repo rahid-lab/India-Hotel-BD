@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { PaymentStatus } from "@prisma/client";
 import { renderToBuffer } from "@react-pdf/renderer";
+import bwipjs from "bwip-js/node";
 import QRCode from "qrcode";
 import { createBookingReceiptDocument } from "@/components/pdf/BookingReceipt";
 import { getSession } from "@/lib/security";
@@ -88,7 +89,18 @@ export async function GET(request: Request, { params }: RouteContext) {
       light: "#ffffff",
     },
   });
-  const document = createBookingReceiptDocument(booking, qrDataUrl);
+  const barcodeBuffer = await bwipjs.toBuffer({
+    bcid: "code128",
+    text: booking.bookingRef,
+    scale: 2,
+    height: 12,
+    includetext: false,
+    padding: 8,
+    backgroundcolor: "FFFFFF",
+    barcolor: "173D2B",
+  });
+  const barcodeDataUrl = `data:image/png;base64,${barcodeBuffer.toString("base64")}`;
+  const document = createBookingReceiptDocument(booking, qrDataUrl, barcodeDataUrl);
   const pdfBuffer = await renderToBuffer(document);
   return new NextResponse(new Uint8Array(pdfBuffer), {
     headers: {

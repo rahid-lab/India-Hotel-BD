@@ -56,7 +56,7 @@ export function HotelBookingPanel({ hotel }: { hotel: Hotel }) {
           </select>
         </div>
         <div className="booking-total"><span>{nights} রাতের আনুমানিক মোট{rateStatus === "ready" ? "" : " (INR)"}</span><strong>{room ? displayPrice(room.basePriceINR * nights) : "—"}</strong></div>
-        <button className="btn btn-primary btn-block" type="submit">বুকিং শুরু করুন →</button>
+        <button className="btn btn-primary btn-booking btn-block" type="submit">বুকিং শুরু করুন →</button>
       </form>
       <div className="demo-note">
         {hotel.source !== "custom"

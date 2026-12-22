@@ -162,10 +162,17 @@ async function saveSearchSnapshots(hotels: Hotel[]) {
         verified: false,
         source: hotel.source || "api",
       };
+      const existingHotel = await transaction.hotel.findUnique({
+        where: { slug: hotel.slug },
+        include: { rooms: true },
+      });
+      const preserveAdminMetadata = Boolean(
+        existingHotel && existingHotel.source !== "custom" && existingHotel.verified,
+      );
       const savedHotel = await transaction.hotel.upsert({
         where: { slug: hotel.slug },
         create: { id: hotel.id, slug: hotel.slug, ...hotelData },
-        update: hotelData,
+        update: preserveAdminMetadata ? { source: hotelData.source } : hotelData,
       });
 
       const savedRooms: Hotel["rooms"] = [];
@@ -186,7 +193,7 @@ async function saveSearchSnapshots(hotels: Hotel[]) {
       }
 
       savedHotels.push({
-        ...hotel,
+        ...(preserveAdminMetadata && existingHotel ? serializeHotel(existingHotel) : hotel),
         id: savedHotel.id,
         source: savedHotel.source,
         rooms: savedRooms,

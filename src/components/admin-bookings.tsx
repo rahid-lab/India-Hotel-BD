@@ -343,7 +343,7 @@ export function AdminBookings() {
                               className="btn btn-primary"
                               style={{ marginTop: 8, padding: "7px 10px", fontSize: 12 }}
                               onClick={() => void verifyManualPayment(booking.id)}
-                            >পেমেন্ট যাচাই করে বুকিং নিশ্চিত করুন</button>
+                            >পেমেন্ট যাচাই করুন</button>
                             <div className="field" style={{ marginTop: 8 }}>
                               <label htmlFor={`reject-reason-${booking.id}`}>প্রত্যাখ্যানের কারণ</label>
                               <input

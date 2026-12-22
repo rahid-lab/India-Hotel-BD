@@ -11,6 +11,7 @@ import {
   hashNid,
   maskNid,
   sessionCookieName,
+  USER_SESSION_MAX_AGE_SECONDS,
 } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
@@ -178,7 +179,7 @@ export async function PATCH(request: Request) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 7 * 24 * 60 * 60,
+    maxAge: USER_SESSION_MAX_AGE_SECONDS,
   });
   return response;
 }

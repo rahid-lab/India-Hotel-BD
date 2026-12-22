@@ -19,7 +19,7 @@ const bookingSelect = {
   displayPrice: true,
   finalPriceINR: true,
   displayCurrency: true,
-  hotel: { select: { name: true, city: true, image: true } },
+  hotel: { select: { name: true, city: true, image: true, source: true } },
   room: { select: { name: true } },
 } satisfies Prisma.BookingSelect;
 

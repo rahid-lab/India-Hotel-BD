@@ -236,7 +236,9 @@ export async function verifyBookingPayment(
         where: { id: current.id },
         data: {
           paymentStatus: PaymentStatus.VERIFIED,
-          bookingStatus: BookingStatus.CONFIRMED,
+          bookingStatus: room.hotel.source === "custom"
+            ? BookingStatus.CONFIRMED
+            : BookingStatus.PENDING,
           verifiedAt: new Date(),
           paymentVerifiedBy: session.id,
           status: room.hotel.source === "custom" ? "confirmed" : "provider_booking_pending",

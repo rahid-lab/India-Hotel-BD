@@ -38,6 +38,7 @@ function getBookingStatusLabel(status: string) {
 export function AdminDashboard() {
   const [data, setData] = useState<AdminStats | null>(null);
   const [error, setError] = useState("");
+  const isProduction = process.env.NODE_ENV === "production";
 
   useEffect(() => {
     Promise.all([
@@ -67,7 +68,7 @@ export function AdminDashboard() {
     <>
       <div className="admin-title">
         <div><h1>ড্যাশবোর্ড</h1><p>India Hotel BD-এর বুকিং ও কার্যক্রম এক নজরে।</p></div>
-        <span className="status-pill">পরীক্ষামূলক মোড</span>
+        <span className="status-pill">{isProduction ? "লাইভ ম্যানুয়াল পেমেন্ট" : "পরীক্ষামূলক মোড"}</span>
       </div>
       {error && <div className="notice" role="alert">{error}</div>}
       {!data ? <div className="admin-card">{error ? "ড্যাশবোর্ডের তথ্য পাওয়া যায়নি।" : "ডেটা লোড হচ্ছে…"}</div> : (
@@ -80,7 +81,7 @@ export function AdminDashboard() {
           </div>
           <div className="admin-card">
             <div className="admin-title" style={{ marginBottom: 15 }}>
-              <div><h2 style={{ margin: 0, fontSize: 18 }}>সাম্প্রতিক বুকিং</h2><p style={{ marginTop: 5 }}>পরীক্ষামূলক বুকিংয়ের আনুমানিক পরিমাণ: ৳ <span className="tabular-nums">{new Intl.NumberFormat("bn-BD").format(data.revenue)}</span></p></div>
+              <div><h2 style={{ margin: 0, fontSize: 18 }}>সাম্প্রতিক বুকিং</h2><p style={{ marginTop: 5 }}>বাতিল নয় এমন বুকিংয়ের মোট মূল্য: ৳ <span className="tabular-nums">{new Intl.NumberFormat("bn-BD").format(data.revenue)}</span></p></div>
               <Link className="btn btn-outline" href="/admin/bookings">সব বুকিং</Link>
             </div>
             {!data.bookings.length ? <div className="empty-state">এখনো কোনো বুকিং নেই।</div> : (

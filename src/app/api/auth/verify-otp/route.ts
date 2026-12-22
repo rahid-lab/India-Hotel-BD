@@ -4,7 +4,11 @@ import { verifyOtpRequestSchema } from "@/lib/auth/otp";
 import { findPhoneAccount } from "@/lib/auth/phone-account";
 import { prisma } from "@/lib/prisma";
 import { clientAddress, consumeRateLimit } from "@/lib/rate-limit";
-import { createSession, sessionCookieName } from "@/lib/security";
+import {
+  createSession,
+  sessionCookieName,
+  USER_SESSION_MAX_AGE_SECONDS,
+} from "@/lib/security";
 import {
   checkTwilioVerification,
   normalizePhoneNumber,
@@ -130,7 +134,7 @@ export async function POST(request: Request) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 7 * 24 * 60 * 60,
+    maxAge: USER_SESSION_MAX_AGE_SECONDS,
   });
   return response;
 }

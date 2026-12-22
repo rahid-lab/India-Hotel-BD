@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { Hotel } from "@/components/hotel-card";
+import type { Hotel, HotelRoom } from "@/components/hotel-card";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { AdminRecordDetails } from "@/components/admin/RecordDetails";
 import { uniqueLocations } from "@/lib/hotel-locations";
@@ -15,10 +15,52 @@ type NewHotel = {
   amenities: string; basePriceINR: number;
 };
 
+type EditableRoom = Pick<HotelRoom, "id" | "basePriceINR" | "maxGuests" | "totalRooms">;
+type EditHotelForm = {
+  name: string;
+  nameBn: string;
+  state: string;
+  district: string;
+  city: string;
+  address: string;
+  description: string;
+  starRating: number;
+  rating: number;
+  reviewCount: number;
+  verified: boolean;
+  images: string[];
+  amenities: string;
+  rooms: EditableRoom[];
+};
+
+function hotelSourceLabel(source?: string) {
+  if (source === "custom") return "নিজস্ব হোটেল";
+  if (source === "api") return "StayingAPI";
+  if (source?.startsWith("StayAPI:")) return "StayAPI";
+  return source || "—";
+}
+
 const emptyHotel: NewHotel = {
   name: "", nameBn: "", city: "", state: "", district: "",
   address: "", description: "", starRating: 3, images: [],
   amenities: "ওয়াই-ফাই, রেস্তোরাঁ", basePriceINR: 3500,
+};
+
+const emptyEditHotel: EditHotelForm = {
+  name: "",
+  nameBn: "",
+  state: "",
+  district: "",
+  city: "",
+  address: "",
+  description: "",
+  starRating: 0,
+  rating: 0,
+  reviewCount: 0,
+  verified: false,
+  images: [],
+  amenities: "",
+  rooms: [],
 };
 
 export function AdminHotels() {
@@ -30,6 +72,7 @@ export function AdminHotels() {
   const [editing, setEditing] = useState<Hotel | null>(null);
   const [viewingHotel, setViewingHotel] = useState<Hotel | null>(null);
   const [form, setForm] = useState<NewHotel>(emptyHotel);
+  const [editForm, setEditForm] = useState<EditHotelForm>(emptyEditHotel);
   const [states, setStates] = useState<State[]>([]);
   const [districts, setDistricts] = useState<District[]>([]);
   const [availableLocations, setAvailableLocations] = useState<HotelLocation[]>([]);
@@ -38,6 +81,8 @@ export function AdminHotels() {
   const [districtsLoading, setDistrictsLoading] = useState(false);
   const [locationsError, setLocationsError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [imagesUploading, setImagesUploading] = useState(false);
+  const [editImagesUploading, setEditImagesUploading] = useState(false);
   const [query, setQuery] = useState("");
   const [cityFilter, setCityFilter] = useState("");
   const [districtFilter, setDistrictFilter] = useState("");
@@ -118,7 +163,7 @@ export function AdminHotels() {
         body: JSON.stringify({ ...form, amenities: form.amenities.split(",").map((item) => item.trim()).filter(Boolean), rating: 8 }),
       });
       await readAdminResponse<Record<string, unknown>>(response, "হোটেল যোগ করা যায়নি।");
-      setShowAdd(false); setForm(emptyHotel); setSelectedStateCode(""); await load();
+      setShowAdd(false); setImagesUploading(false); setForm(emptyHotel); setSelectedStateCode(""); await load();
       setSuccess("হোটেলটি সফলভাবে সংরক্ষণ হয়েছে।");
     } catch (caught) { setError(caught instanceof Error ? caught.message : "হোটেল যোগ করা যায়নি।"); }
     finally { setBusy(false); }
@@ -128,23 +173,65 @@ export function AdminHotels() {
     event.preventDefault();
     if (!editing) return;
     setBusy(true); setError("");
-    const formData = new FormData(event.currentTarget);
+    setSuccess("");
     try {
+      const { rooms, ...hotelFields } = editForm;
       const response = await fetch(`/api/admin/hotels/${editing.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: formData.get("name"),
-          city: formData.get("city"),
-          address: formData.get("address"),
-          starRating: Number(formData.get("starRating")),
-          rating: Number(formData.get("rating")),
+          ...hotelFields,
+          amenities: editForm.amenities.split(",").map((item) => item.trim()).filter(Boolean),
+          ...(editing.source === "custom" ? { rooms } : {}),
         }),
       });
       await readAdminResponse<Record<string, unknown>>(response, "পরিবর্তন করা যায়নি।");
-      setEditing(null); await load();
+      setEditing(null);
+      setEditImagesUploading(false);
+      await load();
+      setSuccess("হোটেলের তথ্য সংরক্ষণ হয়েছে।");
     } catch (caught) { setError(caught instanceof Error ? caught.message : "পরিবর্তন করা যায়নি।"); }
     finally { setBusy(false); }
+  }
+
+  function startEditing(hotel: Hotel) {
+    setError("");
+    setSuccess("");
+    setEditing(hotel);
+    setEditImagesUploading(false);
+    setEditForm({
+      name: hotel.name,
+      nameBn: hotel.nameBn,
+      state: hotel.state,
+      district: hotel.district,
+      city: hotel.city,
+      address: hotel.address,
+      description: hotel.description,
+      starRating: hotel.starRating,
+      rating: hotel.rating,
+      reviewCount: hotel.reviewCount,
+      verified: hotel.verified,
+      images: (hotel.images?.length ? hotel.images : hotel.image ? [hotel.image] : [])
+        .filter((image) => image.startsWith("https://")),
+      amenities: hotel.amenities.join(", "),
+      rooms: hotel.source === "custom"
+        ? hotel.rooms.map(({ id, basePriceINR, maxGuests, totalRooms }) => ({
+            id,
+            basePriceINR,
+            maxGuests,
+            totalRooms,
+          }))
+        : [],
+    });
+  }
+
+  function updateRoom(index: number, patch: Partial<EditableRoom>) {
+    setEditForm((current) => ({
+      ...current,
+      rooms: current.rooms.map((room, roomIndex) =>
+        roomIndex === index ? { ...room, ...patch } : room,
+      ),
+    }));
   }
 
   async function deleteHotel(hotel: Hotel) {
@@ -198,7 +285,7 @@ export function AdminHotels() {
     <>
       <div className="admin-title">
       <div><h1>হোটেল পরিচালনা</h1><p>হোটেল যোগ করুন, সম্পাদনা করুন অথবা তালিকা পরিচালনা করুন।</p></div>
-        <button className="btn btn-primary" onClick={() => { setError(""); setSuccess(""); setShowAdd(true); }}>＋ হোটেল যোগ করুন</button>
+        <button className="btn btn-primary" onClick={() => { setError(""); setSuccess(""); setImagesUploading(false); setShowAdd(true); }}>＋ হোটেল যোগ করুন</button>
       </div>
       {error && <div className="notice" role="alert" style={{ marginBottom: 15 }}>{error}</div>}
       {success && <div className="notice notice-success" role="status" style={{ marginBottom: 15 }}>{success}</div>}
@@ -251,15 +338,15 @@ export function AdminHotels() {
         {loading ? <p>হোটেল লোড হচ্ছে…</p> : filtered.length ? (
           <div className="table-wrap">
             <table className="booking-table">
-              <thead><tr><th>হোটেল</th><th>রাজ্য / জেলা / শহর</th><th>তারকা</th><th>শুরুর দাম (INR)</th><th>উৎস</th><th>করণীয়</th></tr></thead>
+              <thead><tr><th>হোটেল</th><th>রাজ্য / জেলা / শহর</th><th>তারকা</th><th>শুরুর দাম (INR)</th><th>উৎস / যাচাইকরণ</th><th>করণীয়</th></tr></thead>
               <tbody>{filtered.map((hotel) => (
                 <tr key={hotel.id}>
                   <td><strong>{hotel.name}</strong><br /><span className="hotel-location">{hotel.nameBn}</span></td>
                   <td>{hotel.city}<br /><span className="hotel-location">{[hotel.district, hotel.state].filter(Boolean).join(" · ")}</span></td>
                   <td>{"★".repeat(hotel.starRating)}</td>
                   <td>₹ {new Intl.NumberFormat("en-IN").format(Math.min(...hotel.rooms.map((room) => room.basePriceINR)))}</td>
-                  <td><span className="status-pill">{hotel.verified ? "যাচাইকৃত" : "যাচাই বাকি"}</span></td>
-                  <td><div className="table-actions"><button className="small-btn" onClick={() => setViewingHotel(hotel)}>বিস্তারিত</button><button className="small-btn" onClick={() => setEditing(hotel)}>সম্পাদনা</button><button className="small-btn danger" onClick={() => void deleteHotel(hotel)}>মুছুন</button></div></td>
+                  <td><span className="status-pill">{hotelSourceLabel(hotel.source)}</span><br /><span className="hotel-location">{hotel.verified ? "যাচাইকৃত" : "যাচাই বাকি"}</span></td>
+                  <td><div className="table-actions"><button className="small-btn" onClick={() => setViewingHotel(hotel)}>বিস্তারিত</button><button className="small-btn" onClick={() => startEditing(hotel)}>সম্পাদনা</button><button className="small-btn danger" onClick={() => void deleteHotel(hotel)}>মুছুন</button></div></td>
                 </tr>
               ))}</tbody>
             </table>
@@ -309,9 +396,9 @@ export function AdminHotels() {
         />
       )}
 
-      {showAdd && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowAdd(false); }}>
+      {showAdd && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) { setShowAdd(false); setImagesUploading(false); } }}>
         <div className="modal-card">
-          <div className="modal-title"><h2>নতুন হোটেল যোগ করুন</h2><button className="modal-close" onClick={() => setShowAdd(false)} aria-label="বন্ধ করুন">×</button></div>
+          <div className="modal-title"><h2>নতুন হোটেল যোগ করুন</h2><button className="modal-close" onClick={() => { setShowAdd(false); setImagesUploading(false); }} aria-label="বন্ধ করুন">×</button></div>
           <form className="admin-form-grid" onSubmit={createHotel}>
             {([
               ["name", "হোটেলের নাম", 2, 100],
@@ -370,26 +457,77 @@ export function AdminHotels() {
             <div className="field full">
               <label>হোটেলের ছবি</label>
               <ImageUploader
-                onChange={(images) => setForm((current) => ({ ...current, images }))}
+                onChange={(images, isUploading) => {
+                  setForm((current) => ({ ...current, images }));
+                  setImagesUploading(isUploading);
+                }}
               />
             </div>
             <div className="field full"><label htmlFor="new-amenities">সুবিধা (কমা দিয়ে লিখুন)</label><input id="new-amenities" value={form.amenities} onChange={(event) => setForm({ ...form, amenities: event.target.value })} /></div>
-            <div className="full" style={{ display: "flex", justifyContent: "end", gap: 8, marginTop: 8 }}><button className="btn btn-outline" type="button" onClick={() => setShowAdd(false)}>বাতিল</button><button className="btn btn-primary" type="submit" disabled={busy || form.images.length === 0}>{busy ? "সংরক্ষণ…" : "হোটেল যোগ করুন"}</button></div>
+            <div className="full" style={{ display: "flex", justifyContent: "end", gap: 8, marginTop: 8 }}><button className="btn btn-outline" type="button" onClick={() => { setShowAdd(false); setImagesUploading(false); }}>বাতিল</button><button className="btn btn-primary" type="submit" disabled={busy || imagesUploading || form.images.length === 0}>{busy ? "সংরক্ষণ…" : imagesUploading ? "ছবি আপলোড হচ্ছে…" : "হোটেল যোগ করুন"}</button></div>
           </form>
         </div>
       </div>}
 
       {editing && <div className="modal-backdrop"><div className="modal-card">
-        <div className="modal-title"><h2>হোটেল সম্পাদনা</h2><button className="modal-close" onClick={() => setEditing(null)} aria-label="বন্ধ করুন">×</button></div>
-        <form className="form-stack" onSubmit={updateHotel}>
-          <div className="field"><label>হোটেলের নাম</label><input name="name" defaultValue={editing.name} required /></div>
-          <div className="field"><label>শহর</label><input name="city" defaultValue={editing.city} required /></div>
-          <div className="field"><label>ঠিকানা</label><input name="address" defaultValue={editing.address} required /></div>
-          <div className="admin-form-grid">
-            <div className="field"><label>তারকা</label><select name="starRating" defaultValue={editing.starRating}>{[1,2,3,4,5].map((value) => <option key={value}>{value}</option>)}</select></div>
-            <div className="field"><label>রেটিং / ১০</label><input name="rating" type="number" min="0" max="10" step=".1" defaultValue={editing.rating} required /></div>
+        <div className="modal-title">
+          <h2>হোটেল সম্পাদনা · {editing.name}</h2>
+          <button className="modal-close" type="button" onClick={() => { setEditing(null); setEditImagesUploading(false); }} aria-label="বন্ধ করুন">×</button>
+        </div>
+        <form className="admin-form-grid" onSubmit={updateHotel}>
+          {editing.source !== "custom" && (
+            <div className="notice full">
+              সরবরাহকারীর দাম ও রুমের তথ্য লাইভ সার্চে আপডেট হয়। আপনার সম্পাদিত হোটেল তথ্য পরের provider sync-এ রাখতে নিচের যাচাইকৃত চিহ্নটি দিন।
+            </div>
+          )}
+          <div className="field"><label htmlFor="edit-hotel-name">হোটেলের নাম</label><input id="edit-hotel-name" value={editForm.name} onChange={(event) => setEditForm({ ...editForm, name: event.target.value })} minLength={2} maxLength={100} required /></div>
+          <div className="field"><label htmlFor="edit-hotel-name-bn">বাংলা নাম</label><input id="edit-hotel-name-bn" value={editForm.nameBn} onChange={(event) => setEditForm({ ...editForm, nameBn: event.target.value })} minLength={2} maxLength={100} required /></div>
+          <div className="field"><label htmlFor="edit-hotel-state">রাজ্য</label><input id="edit-hotel-state" value={editForm.state} onChange={(event) => setEditForm({ ...editForm, state: event.target.value })} minLength={2} maxLength={80} required /></div>
+          <div className="field"><label htmlFor="edit-hotel-district">জেলা</label><input id="edit-hotel-district" value={editForm.district} onChange={(event) => setEditForm({ ...editForm, district: event.target.value })} minLength={2} maxLength={80} required /></div>
+          <div className="field"><label htmlFor="edit-hotel-city">শহর</label><input id="edit-hotel-city" value={editForm.city} onChange={(event) => setEditForm({ ...editForm, city: event.target.value })} minLength={2} maxLength={80} required /></div>
+          <div className="field"><label htmlFor="edit-hotel-address">ঠিকানা</label><input id="edit-hotel-address" value={editForm.address} onChange={(event) => setEditForm({ ...editForm, address: event.target.value })} minLength={5} maxLength={200} required /></div>
+          <div className="field"><label htmlFor="edit-hotel-stars">তারকা</label><select id="edit-hotel-stars" value={editForm.starRating} onChange={(event) => setEditForm({ ...editForm, starRating: Number(event.target.value) })}>{[0, 1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value === 0 ? "তথ্য নেই" : `${value} তারকা`}</option>)}</select></div>
+          <div className="field"><label htmlFor="edit-hotel-rating">রেটিং / ১০</label><input id="edit-hotel-rating" type="number" min="0" max="10" step=".1" value={editForm.rating} onChange={(event) => setEditForm({ ...editForm, rating: Number(event.target.value) })} required /></div>
+          <div className="field"><label htmlFor="edit-hotel-review-count">রিভিউ সংখ্যা</label><input id="edit-hotel-review-count" type="number" min="0" max="10000000" step="1" value={editForm.reviewCount} onChange={(event) => setEditForm({ ...editForm, reviewCount: Number(event.target.value) })} required /></div>
+          <div className="field"><label htmlFor="edit-hotel-amenities">সুবিধা (কমা দিয়ে লিখুন)</label><input id="edit-hotel-amenities" value={editForm.amenities} onChange={(event) => setEditForm({ ...editForm, amenities: event.target.value })} /><small>সর্বোচ্চ ১৫টি সুবিধা।</small></div>
+          <div className="field full"><label htmlFor="edit-hotel-description">বিবরণ</label><textarea id="edit-hotel-description" rows={4} value={editForm.description} onChange={(event) => setEditForm({ ...editForm, description: event.target.value })} minLength={10} maxLength={600} required /></div>
+          <div className="field full">
+            <label>হোটেলের ছবি</label>
+            <ImageUploader
+              key={editing.id}
+              initialUrls={editForm.images}
+              onChange={(images, isUploading) => {
+                setEditForm((current) => ({ ...current, images }));
+                setEditImagesUploading(isUploading);
+              }}
+            />
           </div>
-          <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? "সংরক্ষণ…" : "পরিবর্তন সংরক্ষণ"}</button>
+          <label className="field full" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <input type="checkbox" checked={editForm.verified} onChange={(event) => setEditForm({ ...editForm, verified: event.target.checked })} style={{ width: "auto" }} />
+            <span>হোটেলটি যাচাইকৃত হিসেবে দেখান</span>
+          </label>
+          {editing.source === "custom" && editForm.rooms.length > 0 && (
+            <div className="field full">
+              <span className="field-label">রুমের মূল্য ও ধারণক্ষমতা</span>
+              <div className="admin-form-grid">
+                {editForm.rooms.map((room, index) => (
+                  <div className="admin-card" key={room.id}>
+                    <strong>{editing.rooms.find((item) => item.id === room.id)?.name || "রুম"}</strong>
+                    <div className="field"><label htmlFor={`edit-room-price-${room.id}`}>প্রতি রাতের মূল্য (INR)</label><input id={`edit-room-price-${room.id}`} type="number" min="1" max="10000000" step=".01" value={room.basePriceINR} onChange={(event) => updateRoom(index, { basePriceINR: Number(event.target.value) })} required /></div>
+                    <div className="field"><label htmlFor={`edit-room-guests-${room.id}`}>সর্বোচ্চ অতিথি</label><input id={`edit-room-guests-${room.id}`} type="number" min="1" max="8" step="1" value={room.maxGuests} onChange={(event) => updateRoom(index, { maxGuests: Number(event.target.value) })} required /></div>
+                    <div className="field"><label htmlFor={`edit-room-count-${room.id}`}>মোট রুম</label><input id={`edit-room-count-${room.id}`} type="number" min="1" max="100000" step="1" value={room.totalRooms} onChange={(event) => updateRoom(index, { totalRooms: Number(event.target.value) })} required /></div>
+                  </div>
+                ))}
+              </div>
+              <small>এখানে রুম যোগ/মুছে ফেলা হয় না; বিদ্যমান বুকিংয়ের দাম অপরিবর্তিত থাকবে।</small>
+            </div>
+          )}
+          <div className="full" style={{ display: "flex", justifyContent: "end", gap: 8, marginTop: 8 }}>
+            <button className="btn btn-outline" type="button" onClick={() => { setEditing(null); setEditImagesUploading(false); }}>বাতিল</button>
+            <button className="btn btn-primary" type="submit" disabled={busy || editImagesUploading}>
+              {busy ? "সংরক্ষণ…" : editImagesUploading ? "ছবি আপলোড হচ্ছে…" : "পরিবর্তন সংরক্ষণ"}
+            </button>
+          </div>
         </form>
       </div></div>}
     </>

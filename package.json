@@ -13,9 +13,11 @@
     "test:sslcommerz": "tsx scripts/test-sslcommerz.ts",
     "test:booking-inventory": "tsx scripts/test-booking-inventory.ts",
     "test:booking-deletion": "tsx scripts/test-booking-deletion.ts",
+    "test:booking-receipt": "tsx scripts/test-booking-receipt.ts",
     "test:manual-booking-validation": "tsx scripts/test-manual-booking-validation.ts",
     "test:user-deletion": "tsx scripts/test-user-deletion.ts",
     "test:manual-mfs": "tsx scripts/test-manual-mfs.ts",
+    "test:admin-hotel-validation": "tsx scripts/test-admin-hotel-validation.ts",
     "test:auth-otp": "tsx scripts/test-auth-otp.ts",
     "test:provider-adapters": "tsx scripts/test-provider-adapters.ts",
     "test:production-safety": "tsx scripts/test-production-safety.ts",
@@ -30,6 +32,7 @@
     "@react-pdf/renderer": "^4.9.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
+    "bwip-js": "^4.11.4",
     "cloudinary": "^2.11.0",
     "framer-motion": "^15.0.2",
     "india-location-data": "^1.0.0",
@@ -60,5 +63,11 @@
     "@prisma/client@6.19.3": true,
     "prisma@6.19.3": true,
     "@prisma/engines@6.19.3": true
+  },
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.3",
+      "effect": "3.22.6"
+    }
   }
 }

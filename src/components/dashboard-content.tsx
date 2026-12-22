@@ -23,7 +23,7 @@ const paymentStatusLabels: Record<PaymentStatus, string> = {
 };
 
 type DashboardBooking = Pick<Booking, "id" | "bookingRef" | "checkIn" | "checkOut" | "guests" | "nights" | "status" | "paymentStatus" | "paymentMethod" | "displayPrice" | "displayCurrency"> & {
-  hotel: { name: string; city: string; image: string };
+  hotel: { name: string; city: string; image: string; source: string };
   room: { name: string };
 };
 type DashboardData = {
@@ -32,7 +32,165 @@ type DashboardData = {
 };
 
 function formatDate(value: string | Date) {
-  return new Intl.DateTimeFormat("bn-BD", { day: "numeric", month: "short", year: "numeric" }).format(new Date(value));
+  return new Intl.DateTimeFormat("bn-BD", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(value));
+}
+
+const bookingStatusPresentation: Record<string, { label: string; tone: string }> = {
+  confirmed: { label: "নিশ্চিত", tone: "confirmed" },
+  completed: { label: "সম্পন্ন", tone: "completed" },
+  pending: { label: "অপেক্ষমাণ", tone: "pending" },
+  cancelled: { label: "বাতিল", tone: "cancelled" },
+  canceled: { label: "বাতিল", tone: "cancelled" },
+  pending_payment: { label: "পেমেন্ট অপেক্ষায়", tone: "pending" },
+  provider_booking_pending: { label: "অনুরোধ প্রক্রিয়াধীন", tone: "pending" },
+  payment_failed: { label: "পেমেন্ট ব্যর্থ", tone: "cancelled" },
+  failed: { label: "ব্যর্থ", tone: "cancelled" },
+  sandbox_complete: { label: "পরীক্ষামূলক পেমেন্ট · হোটেল বুকিং নয়", tone: "neutral" },
+};
+
+function getBookingStatus(status: string) {
+  const normalizedStatus = status.trim().toLowerCase();
+  return bookingStatusPresentation[normalizedStatus] ?? {
+    label: normalizedStatus.replaceAll("_", " ") || "অবস্থা অজানা",
+    tone: "neutral",
+  };
+}
+
+function getBookingSourceLabel(source: string) {
+  if (source === "custom") return "নিজস্ব রেট";
+  if (source === "api") return "StayingAPI rate";
+  if (source.startsWith("StayAPI:")) return `${source.slice("StayAPI:".length).trim()} rate`;
+  return source || "রেটের তথ্য নেই";
+}
+
+type BookingHistoryRowProps = {
+  booking: DashboardBooking;
+  downloading: boolean;
+  refreshing: boolean;
+  refreshError: string;
+  onDownloadReceipt: (booking: DashboardBooking) => void;
+  onRefreshPaymentStatus: () => void;
+};
+
+function BookingHistoryRow({
+  booking,
+  downloading,
+  refreshing,
+  refreshError,
+  onDownloadReceipt,
+  onRefreshPaymentStatus,
+}: BookingHistoryRowProps) {
+  const normalizedStatus = booking.status.trim().toLowerCase();
+  const status = getBookingStatus(normalizedStatus);
+  const canDownloadReceipt =
+    (normalizedStatus === "confirmed" || normalizedStatus === "completed") &&
+    booking.paymentStatus === PaymentStatus.VERIFIED;
+  const canRefreshPaymentStatus =
+    manualPaymentMethods.includes(booking.paymentMethod) &&
+    (booking.paymentStatus === PaymentStatus.PENDING ||
+      normalizedStatus === "provider_booking_pending");
+  const reference = booking.bookingRef.startsWith("#")
+    ? booking.bookingRef
+    : `#${booking.bookingRef}`;
+  const formattedAmount = new Intl.NumberFormat("bn-BD", {
+    maximumFractionDigits: 2,
+  }).format(Number(booking.displayPrice));
+  const nights = new Intl.NumberFormat("bn-BD").format(booking.nights);
+  const guests = new Intl.NumberFormat("bn-BD").format(booking.guests);
+  const sourceAndRoom = `${getBookingSourceLabel(booking.hotel.source)} · ${booking.room.name}`;
+  const receiptButton = canDownloadReceipt ? (
+    <button
+      type="button"
+      onClick={() => onDownloadReceipt(booking)}
+      disabled={downloading}
+      className="btn btn-outline booking-receipt-button"
+    >
+      {downloading ? "রিসিট তৈরি হচ্ছে…" : "📥 রিসিট ডাউনলোড"}
+    </button>
+  ) : null;
+  const paymentStatusButton = canRefreshPaymentStatus ? (
+    <div className="booking-payment-action">
+      <button
+        type="button"
+        onClick={onRefreshPaymentStatus}
+        disabled={refreshing}
+        className="btn btn-outline booking-receipt-button"
+      >
+        {refreshing ? "অবস্থা দেখা হচ্ছে…" : "পেমেন্টের অবস্থা দেখুন"}
+      </button>
+      {refreshError && <p className="error-text" role="alert">{refreshError}</p>}
+    </div>
+  ) : null;
+  const bookingActions = receiptButton || paymentStatusButton;
+
+  return (
+    <tr className="booking-history-row">
+      <td className="booking-desktop-cell">
+        <strong className="booking-reference">{reference}</strong>
+        <span className="booking-cell-subtitle">{paymentStatusLabels[booking.paymentStatus]}</span>
+      </td>
+      <td className="booking-desktop-cell">
+        <strong className="booking-hotel-name">{booking.hotel.name}</strong>
+        <span className="booking-cell-subtitle">{booking.hotel.city}</span>
+      </td>
+      <td className="booking-desktop-cell">
+        <span className="booking-date-range">{formatDate(booking.checkIn)} – {formatDate(booking.checkOut)}</span>
+        <span className="booking-cell-subtitle">{nights} রাত</span>
+      </td>
+      <td className="booking-desktop-cell">
+        <span className="booking-room-source">{sourceAndRoom}</span>
+        <span className="booking-cell-subtitle">{guests} জন</span>
+      </td>
+      <td className="booking-desktop-cell">
+        <strong className="booking-total">{booking.displayCurrency} {formattedAmount}</strong>
+      </td>
+      <td className="booking-desktop-cell">
+        <span className={`booking-status-badge booking-status-${status.tone}`}>{status.label}</span>
+        {bookingActions}
+      </td>
+      <td className="booking-mobile-cell" colSpan={6}>
+        <article className="booking-history-card">
+          <div className="booking-card-header">
+            <div className="booking-card-reference">
+              <strong className="booking-reference">{reference}</strong>
+              <span className="booking-cell-subtitle">{paymentStatusLabels[booking.paymentStatus]}</span>
+            </div>
+            <span className={`booking-status-badge booking-status-${status.tone}`}>{status.label}</span>
+          </div>
+          <div className="booking-card-hotel">
+            <strong className="booking-hotel-name">{booking.hotel.name}</strong>
+            <span className="booking-cell-subtitle">{booking.hotel.city}</span>
+          </div>
+          <div className="booking-stay-grid">
+            <div className="booking-stay-detail">
+              <span>চেক-ইন</span>
+              <strong>{formatDate(booking.checkIn)}</strong>
+            </div>
+            <div className="booking-stay-detail">
+              <span>চেক-আউট</span>
+              <strong>{formatDate(booking.checkOut)}</strong>
+            </div>
+            <div className="booking-stay-detail">
+              <span>মোট রাত</span>
+              <strong>{nights} রাত</strong>
+            </div>
+            <div className="booking-stay-detail">
+              <span>রুম / অতিথি</span>
+              <strong>{sourceAndRoom} · {guests} জন</strong>
+            </div>
+          </div>
+          <div className="booking-card-footer">
+            <strong className="booking-total">{booking.displayCurrency} {formattedAmount}</strong>
+            {bookingActions}
+          </div>
+        </article>
+      </td>
+    </tr>
+  );
 }
 
 export function DashboardContent() {
@@ -43,6 +201,8 @@ export function DashboardContent() {
   const [loggingOut, setLoggingOut] = useState(false);
   const [refreshError, setRefreshError] = useState("");
   const [refreshing, setRefreshing] = useState(false);
+  const [downloadingReceiptId, setDownloadingReceiptId] = useState<string | null>(null);
+  const [receiptError, setReceiptError] = useState("");
   const [paymentPollDeadline] = useState(() => Date.now() + 5 * 60 * 1000);
   const bookingRef = params.get("booking");
   const paymentResult = params.get("payment");
@@ -121,6 +281,40 @@ export function DashboardContent() {
     }
   }
 
+  async function downloadReceipt(booking: DashboardBooking) {
+    setDownloadingReceiptId(booking.id);
+    setReceiptError("");
+    try {
+      const response = await fetch(
+        `/api/bookings/${encodeURIComponent(booking.id)}/receipt`,
+        { cache: "no-store" },
+      );
+      if (!response.ok) {
+        const result = await parseApiResponse<{ error?: string }>(
+          response,
+          "রিসিট ডাউনলোড করা যায়নি।",
+        );
+        throw new Error(result.error || "রিসিট ডাউনলোড করা যায়নি।");
+      }
+      if (!response.headers.get("content-type")?.toLowerCase().includes("application/pdf")) {
+        throw new Error("সার্ভার PDF রিসিট পাঠায়নি। পরে আবার চেষ্টা করুন।");
+      }
+
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `receipt-${booking.bookingRef.replace(/[^A-Z0-9_-]/gi, "_")}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (caught) {
+      setReceiptError(caught instanceof Error ? caught.message : "রিসিট ডাউনলোড করা যায়নি।");
+    } finally {
+      setDownloadingReceiptId(null);
+    }
+  }
+
   async function logout() {
     setLoggingOut(true);
     await fetch("/api/auth/logout", { method: "POST" });
@@ -136,7 +330,7 @@ export function DashboardContent() {
     .reduce((sum, booking) => sum + Number(booking.displayPrice), 0);
 
   return (
-    <div className="container" style={{ paddingBottom: 76 }}>
+    <div className="container dashboard-page" style={{ paddingBottom: 76 }}>
       <div className="dashboard-heading">
         <div><h1>আমার ড্যাশবোর্ড</h1><p>আপনার ভ্রমণ ও বুকিং এক নজরে পরিচালনা করুন।</p></div>
         <button className="btn btn-outline" onClick={logout} disabled={loggingOut}>{loggingOut ? "লগআউট…" : "লগআউট"}</button>
@@ -178,6 +372,7 @@ export function DashboardContent() {
           আপনার বুকিংয়ের অনুরোধ জমা হয়েছে। সর্বশেষ অবস্থা ড্যাশবোর্ডে দেখুন। রেফারেন্স: <strong>{bookingRef}</strong>
         </div>
       )}
+      {receiptError && <div className="notice" role="alert" style={{ marginBottom: 18 }}>{receiptError}</div>}
       <section className="profile-card">
         <div className="profile-main">
           <div className="avatar">{data.user.name.slice(0, 1).toUpperCase()}</div>
@@ -192,66 +387,35 @@ export function DashboardContent() {
         <div className="stat-card"><span>সম্পন্ন ভ্রমণ</span><strong>{completed}</strong></div>
         <div className="stat-card"><span>আনুমানিক খরচ</span><strong>৳ {new Intl.NumberFormat("bn-BD").format(totalSpent)}</strong></div>
       </section>
-      <div className="section-heading" id="booking-history"><div><span className="kicker">আপনার যাত্রা</span><h2>বুকিং ইতিহাস</h2></div><Link className="btn btn-primary" href="/hotels">আরও হোটেল খুঁজুন</Link></div>
+      <div className="section-heading dashboard-bookings-heading" id="booking-history">
+        <div>
+          <span className="kicker">আপনার যাত্রা</span>
+          <h2>বুকিং ইতিহাস</h2>
+        </div>
+        <Link className="btn btn-primary dashboard-find-hotels" href="/hotels">আরও হোটেল খুঁজুন</Link>
+      </div>
       {!data.bookings.length ? (
-        <div className="empty-state"><h2>এখনো কোনো বুকিং নেই</h2><p>আপনার পরের ভ্রমণের জন্য হোটেল খুঁজে নিন।</p></div>
+        <div className="empty-state dashboard-bookings-empty">
+          <h2>কোনো বুকিং পাওয়া যায়নি</h2>
+          <p>আপনার পরের ভ্রমণের জন্য হোটেল খুঁজে নিন।</p>
+        </div>
       ) : (
-        <div className="table-wrap">
-          <table className="booking-table">
+        <div className="table-wrap dashboard-bookings-wrap">
+          <table className="booking-table dashboard-bookings-table">
             <thead><tr><th>রেফারেন্স</th><th>হোটেল</th><th>তারিখ</th><th>রুম / অতিথি</th><th>মোট</th><th>স্ট্যাটাস</th></tr></thead>
-            <tbody>{data.bookings.map((booking) => (
-              <tr key={booking.id}>
-                <td><strong>{booking.bookingRef}</strong><br /><span className="hotel-location">
-                  {paymentStatusLabels[booking.paymentStatus]}
-                </span></td>
-                <td>{booking.hotel.name}<br /><span className="hotel-location">{booking.hotel.city}</span></td>
-                <td>{formatDate(booking.checkIn)} – {formatDate(booking.checkOut)}<br /><span className="hotel-location">{booking.nights} রাত</span></td>
-                <td>{booking.room.name}<br /><span className="hotel-location">{booking.guests} জন</span></td>
-                <td>{booking.displayCurrency} {new Intl.NumberFormat("bn-BD").format(Number(booking.displayPrice))}</td>
-                <td>
-                  <span className={`status-pill ${booking.status === "provider_booking_pending" ? "pending" : booking.status}`}>
-                    {booking.status === "confirmed" ? "নিশ্চিত" :
-                      booking.status === "completed" ? "সম্পন্ন" :
-                        booking.status === "cancelled" ? "বাতিল" :
-                          booking.status === "provider_booking_pending" ? "অনুরোধ প্রক্রিয়াধীন" :
-                          booking.status === "pending_payment" ? "পেমেন্ট অপেক্ষায়" :
-                            booking.status === "payment_failed" ? "পেমেন্ট ব্যর্থ" :
-                              booking.status === "sandbox_complete" ? "পরীক্ষামূলক পেমেন্ট · হোটেল বুকিং নয়" : booking.status}
-                  </span>
-                  {manualPaymentMethods.includes(booking.paymentMethod) &&
-                    (booking.paymentStatus === PaymentStatus.PENDING || booking.status === "provider_booking_pending") && (
-                      <>
-                        <br />
-                        <button
-                          className="btn btn-outline"
-                          style={{ marginTop: 8, padding: "6px 9px", fontSize: 12 }}
-                          onClick={() => void refreshPaymentStatus()}
-                          disabled={refreshing}
-                        >
-                          {refreshing ? "অবস্থা দেখা হচ্ছে…" : "পেমেন্টের অবস্থা দেখুন"}
-                        </button>
-                      </>
-                    )}
-                  {refreshError &&
-                    manualPaymentMethods.includes(booking.paymentMethod) &&
-                    (booking.paymentStatus === PaymentStatus.PENDING || booking.status === "provider_booking_pending") && (
-                      <p className="error-text" role="alert">{refreshError}</p>
-                    )}
-                  {booking.status === "confirmed" && (
-                    <>
-                      <br />
-                      <a
-                        href={`/api/bookings/${encodeURIComponent(booking.id)}/receipt`}
-                        download
-                        className="inline-flex items-center gap-1 text-sm bg-blue-50 text-blue-700 px-3 py-1 rounded-md hover:bg-blue-100 transition-colors mt-2"
-                      >
-                        📥 রিসিট ডাউনলোড
-                      </a>
-                    </>
-                  )}
-                </td>
-              </tr>
-            ))}</tbody>
+            <tbody>
+              {data.bookings.map((booking) => (
+                <BookingHistoryRow
+                  key={booking.id}
+                  booking={booking}
+                  downloading={downloadingReceiptId === booking.id}
+                  refreshing={refreshing}
+                  refreshError={refreshError}
+                  onDownloadReceipt={(selectedBooking) => void downloadReceipt(selectedBooking)}
+                  onRefreshPaymentStatus={() => void refreshPaymentStatus()}
+                />
+              ))}
+            </tbody>
           </table>
         </div>
       )}

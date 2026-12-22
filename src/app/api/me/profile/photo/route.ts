@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { prismaApiErrorResponse } from "@/lib/api-errors";
-import { uploadImageBuffer } from "@/lib/cloudinary";
 import { getSession } from "@/lib/security";
-import { consumeRateLimit } from "@/lib/rate-limit";
-import {
-  ALLOWED_IMAGE_TYPES,
-  contentLengthExceedsLimit,
-  matchesImageType,
-  MAX_IMAGE_FILE_SIZE,
-} from "@/lib/image-upload";
+import { isCloudinaryImageUrl } from "@/lib/cloudinary-image-url";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const schema = z.object({
+  avatarUrl: z.string().url().max(2048),
+  publicId: z.literal("avatar"),
+});
 
 export async function POST(request: Request) {
   const session = await getSession();
@@ -19,57 +19,24 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "লগইন করুন।" }, { status: 401 });
   }
 
-  const limit = await consumeRateLimit({
-    scope: "profile-photo-upload",
-    key: session.id,
-    limit: 5,
-    windowSeconds: 60 * 60,
-  });
-  if (!limit.allowed) {
+  const parsed = schema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
     return NextResponse.json(
-      { error: "ছবি আপলোডের সীমা শেষ। এক ঘণ্টা পরে আবার চেষ্টা করুন।" },
-      {
-        status: 429,
-        headers: { "Retry-After": String(limit.retryAfterSeconds) },
-      },
+      { error: "প্রোফাইল ছবির URL সঠিক নয়।" },
+      { status: 400, headers: { "Cache-Control": "private, no-store" } },
     );
   }
 
-  if (contentLengthExceedsLimit(request, MAX_IMAGE_FILE_SIZE + 128 * 1024)) {
-    return NextResponse.json({ error: "ছবির request size সর্বোচ্চ 5 MB হতে পারবে।" }, { status: 413 });
-  }
-
-  let formData: FormData;
-  try {
-    formData = await request.formData();
-  } catch {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
+  const expectedPublicId =
+    `india-hotel-bd/profiles/${session.id}/${parsed.data.publicId}`;
+  if (
+    !cloudName ||
+    !isCloudinaryImageUrl(parsed.data.avatarUrl, cloudName, expectedPublicId)
+  ) {
     return NextResponse.json(
-      { error: "সঠিক ছবি নির্বাচন করে আবার চেষ্টা করুন।" },
-      { status: 400 },
-    );
-  }
-
-  const photo = formData.get("photo");
-  if (typeof photo === "string" || !photo || photo.size === 0) {
-    return NextResponse.json({ error: "একটি ছবি নির্বাচন করুন।" }, { status: 400 });
-  }
-  if (!ALLOWED_IMAGE_TYPES.has(photo.type.toLowerCase())) {
-    return NextResponse.json(
-      { error: "JPG, PNG অথবা WebP ছবি আপলোড করুন।" },
-      { status: 400 },
-    );
-  }
-  if (photo.size > MAX_IMAGE_FILE_SIZE) {
-    return NextResponse.json(
-      { error: "ছবির সাইজ সর্বোচ্চ 5 MB হতে পারবে।" },
-      { status: 400 },
-    );
-  }
-  const imageBuffer = Buffer.from(await photo.arrayBuffer());
-  if (!matchesImageType(imageBuffer, photo.type.toLowerCase())) {
-    return NextResponse.json(
-      { error: "ছবির ফাইলটি বৈধ নয়। JPG, PNG অথবা WebP নির্বাচন করুন।" },
-      { status: 400 },
+      { error: "শুধু আপনার নিজের Cloudinary প্রোফাইল ছবি ব্যবহার করুন।" },
+      { status: 400, headers: { "Cache-Control": "private, no-store" } },
     );
   }
 
@@ -88,41 +55,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "ব্যবহারকারী পাওয়া যায়নি।" }, { status: 404 });
   }
 
-  if (
-    !process.env.CLOUDINARY_CLOUD_NAME ||
-    !process.env.CLOUDINARY_API_KEY ||
-    !process.env.CLOUDINARY_API_SECRET
-  ) {
-    return NextResponse.json(
-      { error: "ছবি সংরক্ষণের সেবা সেটআপ করা নেই।" },
-      { status: 503 },
-    );
-  }
-
-  let avatarUrl: string;
-  try {
-    const uploaded = await uploadImageBuffer(imageBuffer, {
-      folder: `india-hotel-bd/profiles/${session.id}`,
-      public_id: "avatar",
-      overwrite: true,
-      invalidate: true,
-      resource_type: "image",
-      transformation: [{ width: 256, height: 256, crop: "thumb", gravity: "face" }],
-    });
-    avatarUrl = uploaded.secure_url;
-  } catch (error) {
-    console.error("Profile photo upload failed:", error);
-    return NextResponse.json(
-      { error: "ছবি আপলোড করা যায়নি। আবার চেষ্টা করুন।" },
-      { status: 500 },
-    );
-  }
-
   let user: { avatarUrl: string | null };
   try {
     user = await prisma.user.update({
       where: { id: session.id },
-      data: { avatarUrl },
+      data: { avatarUrl: parsed.data.avatarUrl },
       select: { avatarUrl: true },
     });
   } catch (error) {
