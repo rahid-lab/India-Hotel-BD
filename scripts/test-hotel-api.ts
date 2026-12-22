@@ -127,7 +127,7 @@ async function testStayingApi() {
       { applyTo: "source", targetId: "api", markupType: "percentage", value: 5 },
       { applyTo: "district", targetId: "Kolkata", markupType: "percentage", value: 10 },
     ];
-    const selectedRule = selectMarkupRule(rules, { source: "api", district: "kolkata" });
+    const selectedRule = selectMarkupRule(rules, { id: "test-hotel", source: "api", district: "kolkata" });
     assert.equal(selectedRule?.applyTo, "district");
     assert.equal(calculateMarkupINR(2000, 3, selectedRule), 600);
     assert.equal(calculateMarkupINR(2000, 3, rules[0]), 300);
