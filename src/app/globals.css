@@ -304,11 +304,22 @@ input[type="date"], input[type="number"], #mfs-transaction-id, #mfs-payer-phone 
 .checkout-form .field textarea {
   appearance: none;
   opacity: 1 !important;
+  min-height: 58px;
+  padding: 16px 15px;
+  border: 1px solid #d8ddd7 !important;
+  border-radius: 12px;
   background: #fff !important;
   background-color: #fff !important;
   color: #15291f !important;
   -webkit-text-fill-color: #15291f !important;
   color-scheme: light;
+  box-shadow: 0 5px 14px rgba(21,41,31,.16), 0 1px 3px rgba(21,41,31,.12) !important;
+}
+.checkout-form .field input:focus,
+.checkout-form .field select:focus,
+.checkout-form .field textarea:focus {
+  border-color: #80ae91 !important;
+  box-shadow: 0 7px 18px rgba(21,41,31,.2), 0 0 0 3px rgba(35,115,79,.1) !important;
 }
 .checkout-form .field label,
 .checkout-form .field-label,
