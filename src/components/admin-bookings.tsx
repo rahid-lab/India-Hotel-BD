@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { rejectBookingPayment, verifyBookingPayment } from "@/app/actions/manual-bookings";
 import { AdminRecordDetails } from "@/components/admin/RecordDetails";
 import { readAdminResponse } from "@/lib/admin-response";
+import { markupInDisplayCurrency } from "@/lib/admin-financials";
 import {
   isBulkDeletablePaymentStatus,
   MAX_BULK_BOOKING_DELETIONS,
@@ -74,6 +75,10 @@ function formatAdminDate(value: string | null) {
   return value
     ? new Intl.DateTimeFormat("bn-BD", { dateStyle: "medium", timeStyle: "short" }).format(new Date(value))
     : "—";
+}
+
+function formatAdminAmount(value: number) {
+  return new Intl.NumberFormat("bn-BD", { maximumFractionDigits: 2 }).format(value);
 }
 
 export function AdminBookings() {
@@ -263,7 +268,7 @@ export function AdminBookings() {
 
   return (
     <>
-      <div className="admin-title"><div><h1>বুকিং পরিচালনা</h1><p>অতিথি, পেমেন্ট ও বুকিংয়ের অবস্থা দেখুন। ওয়ালেটের হিসাবের সঙ্গে পেমেন্ট মিলিয়ে নিন; সরবরাহকারীর বুকিং হলে তার নিশ্চয়তা পাওয়ার পর বুকিং নিশ্চিত করুন।</p></div><span className="status-pill">ওয়ালেট পেমেন্ট যাচাই</span></div>
+      <div className="admin-title"><div><h1>বুকিং পরিচালনা</h1><p>অতিথি, পেমেন্ট ও বুকিংয়ের অবস্থা দেখুন। ওয়ালেটের হিসাবের সঙ্গে পেমেন্ট মিলিয়ে নিন; সরবরাহকারীর বুকিং হলে তার নিশ্চয়তা পাওয়ার পর বুকিং নিশ্চিত করুন। হোটেলের মূল মূল্য ও যোগ করা gross markup আলাদা; markup থেকে পরিচালন/পেমেন্ট খরচ বাদ দেওয়া হয়নি।</p></div><span className="status-pill">ওয়ালেট পেমেন্ট যাচাই</span></div>
       {error && <div className="notice" role="alert" style={{ marginBottom: 15 }}>{error}</div>}
       {success && <div className="notice" role="status" style={{ marginBottom: 15 }}>{success}</div>}
       <div className="admin-card">
@@ -289,7 +294,7 @@ export function AdminBookings() {
                     onChange={(event) => toggleAllDeletableBookings(event.target.checked)}
                     disabled={!deletableBookings.length || deleting}
                   /></th>
-                  <th>রেফারেন্স</th><th>অতিথি</th><th>হোটেল / রুম</th><th>তারিখ / অতিথি</th><th>মোট</th><th>পেমেন্ট</th><th>মাধ্যম / প্রেরকের নম্বর / TrxID</th><th>বুকিং / করণীয়</th>
+                  <th>রেফারেন্স</th><th>অতিথি</th><th>হোটেল / রুম</th><th>তারিখ / অতিথি</th><th>মোট</th><th>যোগ করা মার্কআপ</th><th>পেমেন্ট</th><th>মাধ্যম / প্রেরকের নম্বর / TrxID</th><th>বুকিং / করণীয়</th>
                 </tr></thead>
                 <tbody>{bookings.map((booking) => {
                   const canDelete = isBulkDeletablePaymentStatus(booking.paymentStatus);
@@ -313,6 +318,10 @@ export function AdminBookings() {
                       <td>{booking.hotel.name}<br /><span className="hotel-location">{booking.room.name} · {booking.hotel.city}{booking.hotel.source !== "custom" ? " · সংরক্ষিত মূল্যতথ্য" : ""}</span></td>
                       <td>{new Date(booking.checkIn).toLocaleDateString("bn-BD")} – {new Date(booking.checkOut).toLocaleDateString("bn-BD")}<br /><span className="hotel-location">{booking.nights} রাত · {booking.guests} জন</span></td>
                       <td>{booking.displayCurrency} {new Intl.NumberFormat("bn-BD").format(booking.displayPrice)}</td>
+                      <td>
+                        <strong>{booking.displayCurrency} {formatAdminAmount(markupInDisplayCurrency(booking.markupINR, booking.exchangeRate))}</strong>
+                        <br /><span className="hotel-location">INR {formatAdminAmount(booking.markupINR)}</span>
+                      </td>
                       <td><span className={`status-pill ${booking.paymentStatus === "PENDING" ? "pending" : ""}`}>
                         {booking.paymentStatus}
                       </span></td>
@@ -438,8 +447,19 @@ export function AdminBookings() {
             { label: "TrxID", value: viewingBooking.transactionId },
             { label: "যাচাইয়ের সময়", value: formatAdminDate(viewingBooking.verifiedAt) },
             { label: "যাচাইকারী অ্যাডমিন", value: viewingBooking.paymentVerifiedBy },
-            { label: "মূল মূল্য", value: `INR ${new Intl.NumberFormat("en-IN").format(viewingBooking.basePriceINR)}` },
-            { label: "Markup", value: `INR ${new Intl.NumberFormat("en-IN").format(viewingBooking.markupINR)}` },
+            { label: "হোটেল/সরবরাহকারীর মূল মূল্য", value: `INR ${new Intl.NumberFormat("en-IN").format(viewingBooking.basePriceINR)}` },
+            { label: "অ্যাডমিন-যোগ করা markup (গ্রস)", value: `INR ${new Intl.NumberFormat("en-IN").format(viewingBooking.markupINR)}` },
+            { label: "বুকিংয়ের মুদ্রায় markup", value: `${viewingBooking.displayCurrency} ${formatAdminAmount(markupInDisplayCurrency(viewingBooking.markupINR, viewingBooking.exchangeRate))}` },
+            {
+              label: "markup হিসাব",
+              value:
+                viewingBooking.paymentStatus === "VERIFIED" &&
+                ["confirmed", "completed"].includes(viewingBooking.status)
+                  ? "পেমেন্ট যাচাইকৃত ও বুকিং নিশ্চিত; পরিচালন/পেমেন্ট খরচ বাদে"
+                  : viewingBooking.status === "cancelled"
+                    ? "বাতিল বুকিং—এটি লাভ হিসেবে গণ্য নয়"
+                    : "সম্ভাব্য markup—বুকিং নিশ্চিত না হওয়া পর্যন্ত গ্রস অনুমান",
+            },
             { label: "চূড়ান্ত মূল্য", value: `INR ${new Intl.NumberFormat("en-IN").format(viewingBooking.finalPriceINR)}` },
             { label: "প্রদর্শিত মোট", value: `${viewingBooking.displayCurrency} ${new Intl.NumberFormat("bn-BD").format(viewingBooking.displayPrice)}` },
             { label: "বিনিময় হার", value: `1 INR = ${viewingBooking.exchangeRate} ${viewingBooking.displayCurrency}` },

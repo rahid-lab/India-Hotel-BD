@@ -385,7 +385,7 @@ input[type="date"], input[type="number"], #mfs-transaction-id, #mfs-payer-phone 
 .status-pill.cancelled { background:#fff0ee; color:#a34237; }
 .status-pill.pending { background:#fff6e4; color:#896824; }
 
-.admin-layout { min-height:calc(100vh - 112px); display:grid; grid-template-columns:235px minmax(0,1fr); background:radial-gradient(ellipse at 86% 8%,rgba(34,211,238,.13),transparent 30%),radial-gradient(ellipse at 12% 88%,rgba(99,102,241,.1),transparent 34%),linear-gradient(135deg,#f3f8ff,#edf3ed); }
+.admin-layout { min-height:calc(100vh - 112px); display:grid; grid-template-columns:235px minmax(0,1fr); color:#e6f6ff; background:radial-gradient(ellipse at 86% 8%,rgba(34,211,238,.16),transparent 30%),radial-gradient(ellipse at 12% 88%,rgba(99,102,241,.15),transparent 34%),linear-gradient(135deg,#07111f,#091a2b 58%,#07111d); }
 .admin-layout h1, .admin-layout h2, .admin-layout h3, .admin-layout h4, .admin-layout h5, .admin-layout h6,
 .admin-login h1, .admin-login h2, .admin-login h3, .admin-login h4, .admin-login h5, .admin-login h6 {
   font-family:var(--font-inter), var(--font-noto-sans-bengali), Arial, Helvetica, sans-serif;
@@ -399,17 +399,17 @@ input[type="date"], input[type="number"], #mfs-transaction-id, #mfs-payer-phone 
 .admin-side nav a:hover { transform:translateX(3px); color:white; border-color:rgba(103,232,249,.26); background:linear-gradient(105deg,rgba(34,211,238,.2),rgba(255,255,255,.06)); box-shadow:0 8px 22px rgba(34,211,238,.1); }
 .admin-side nav a.active { border-color:rgba(103,232,249,.42); color:white; background:linear-gradient(110deg,rgba(34,211,238,.25),rgba(99,102,241,.15)); box-shadow:inset 3px 0 #67e8f9,0 0 22px rgba(34,211,238,.18),0 8px 20px rgba(0,0,0,.12); }
 .admin-side nav a.active svg { color:#a5f3fc; filter:drop-shadow(0 0 5px rgba(103,232,249,.65)); }
-.admin-main { width:100%; min-width:0; max-width:1600px; margin-inline:auto; padding:34px clamp(22px,3vw,42px); }
+.admin-main { width:100%; min-width:0; max-width:1600px; margin-inline:auto; padding:34px clamp(22px,3vw,42px); color:#e6f6ff; }
 .admin-title { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:24px; }
-.admin-title h1 { margin:0 0 6px; font-size:30px; letter-spacing:-.7px; text-shadow:0 2px 18px rgba(34,211,238,.18); }
-.admin-title p { margin:0; color:var(--muted); font-size:13px; }
-.admin-card { padding:23px; border:1px solid rgba(125,211,252,.38); border-radius:18px; background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(246,251,255,.94)); box-shadow:0 16px 38px rgba(27,55,39,.09),0 0 24px rgba(34,211,238,.055); }
-.admin-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
-.admin-stat { position:relative; overflow:hidden; min-height:132px; padding:22px; border:1px solid rgba(125,211,252,.42); border-radius:17px; background:linear-gradient(145deg,#fff,#f1f8ff); box-shadow:0 12px 28px rgba(27,55,39,.08),0 0 20px rgba(34,211,238,.07); transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
+.admin-title h1 { margin:0 0 6px; color:#f0fbff; font-size:30px; letter-spacing:-.7px; text-shadow:0 2px 22px rgba(34,211,238,.34); }
+.admin-title p { margin:0; color:#a5bdd0; font-size:13px; line-height:1.6; }
+.admin-card { padding:23px; border:1px solid rgba(103,232,249,.36); border-radius:18px; background:linear-gradient(145deg,rgba(10,27,46,.78),rgba(9,20,38,.68)); box-shadow:0 16px 38px rgba(0,0,0,.2),0 0 24px rgba(34,211,238,.085); backdrop-filter:blur(18px); }
+.admin-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:18px; }
+.admin-stat { position:relative; overflow:hidden; min-height:132px; padding:22px; border:1px solid rgba(103,232,249,.38); border-radius:17px; background:linear-gradient(145deg,rgba(13,36,57,.8),rgba(9,24,43,.7)); box-shadow:0 12px 28px rgba(0,0,0,.18),0 0 20px rgba(34,211,238,.095); backdrop-filter:blur(16px); transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease; }
 .admin-stat::after { content:""; position:absolute; right:-24px; bottom:-42px; width:110px; height:110px; border-radius:50%; background:radial-gradient(circle,rgba(34,211,238,.22),transparent 70%); pointer-events:none; }
-.admin-stat:hover { transform:translateY(-4px); border-color:rgba(34,211,238,.72); box-shadow:0 20px 38px rgba(27,55,39,.12),0 0 28px rgba(34,211,238,.2); }
-.admin-stat span { color:var(--muted); font-size:12px; }
-.admin-stat strong { display:block; margin-top:11px; font-size:25px; font-variant-numeric:tabular-nums; }
+.admin-stat:hover { transform:translateY(-4px); border-color:rgba(34,211,238,.78); box-shadow:0 20px 38px rgba(0,0,0,.28),0 0 32px rgba(34,211,238,.24); }
+.admin-stat span { color:#a5bdd0; font-size:12px; line-height:1.5; }
+.admin-stat strong { display:block; margin-top:11px; color:#d9fbff; font-size:25px; font-variant-numeric:tabular-nums; text-shadow:0 0 14px rgba(34,211,238,.24); }
 .admin-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
 .admin-form-grid .full { grid-column:1/-1; }
 .image-uploader { display:grid; gap:10px; }
@@ -434,6 +434,60 @@ input[type="date"], input[type="number"], #mfs-transaction-id, #mfs-payer-phone 
 .admin-login { width:min(440px,calc(100% - 32px)); margin:70px auto; padding:32px; border:1px solid rgba(125,211,252,.5); border-radius:20px; background:linear-gradient(145deg,#fff,#f3f9ff); box-shadow:0 20px 52px rgba(27,55,39,.14),0 0 30px rgba(34,211,238,.1); }
 .admin-layout .btn-primary, .admin-login .btn-primary { background:linear-gradient(135deg,#45ddff,#2487ff 55%,#5b61ff); box-shadow:0 10px 24px rgba(37,130,255,.32),inset 0 1px 0 rgba(255,255,255,.45); }
 .admin-layout .btn-primary:hover, .admin-login .btn-primary:hover { background:linear-gradient(135deg,#76e8ff,#3d9aff 55%,#777aff); box-shadow:0 14px 30px rgba(37,130,255,.42),0 0 20px rgba(34,211,238,.22); transform:translateY(-2px); }
+.admin-layout .btn-outline, .admin-login .btn-outline { color:#a5f3fc; border-color:rgba(103,232,249,.45); background:rgba(12,34,54,.72); }
+.admin-layout .btn-outline:hover, .admin-login .btn-outline:hover { color:#e6fcff; border-color:rgba(103,232,249,.8); background:rgba(21,62,84,.82); box-shadow:0 0 20px rgba(34,211,238,.18); }
+.admin-layout .table-wrap { border-color:rgba(103,232,249,.25); background:rgba(5,17,31,.38); box-shadow:0 10px 24px rgba(0,0,0,.16); backdrop-filter:blur(12px); }
+.admin-layout .booking-table { color:#e6f6ff; }
+.admin-layout .booking-table th, .admin-layout .booking-table td { border-bottom-color:rgba(148,193,213,.18); }
+.admin-layout .booking-table th { color:#9cb9cc; }
+.admin-layout .booking-table thead th { background:rgba(15,43,65,.92); }
+.admin-layout .booking-table tbody tr:hover { background:rgba(34,211,238,.07); }
+.admin-layout .hotel-location { color:#9bb8c9; }
+.admin-layout .empty-state { color:#b6cbd9; }
+.admin-layout .field label, .admin-layout .field-label { color:#9bb8c9; }
+.admin-layout .field input, .admin-layout .field select, .admin-layout .field textarea, .admin-layout .sort-select { border-color:rgba(103,232,249,.3); color:#e6f6ff; background:rgba(5,18,33,.72); color-scheme:dark; }
+.admin-layout .field input:focus, .admin-layout .field select:focus, .admin-layout .field textarea:focus, .admin-layout .sort-select:focus { border-color:#67e8f9; box-shadow:0 0 0 3px rgba(34,211,238,.14),0 0 18px rgba(34,211,238,.12); }
+.admin-layout .field input::placeholder { color:#718ca0; }
+.admin-layout .field select option { color:#e6f6ff; background:#0b1c2e; }
+.admin-layout input[type="checkbox"] { accent-color:#22d3ee; }
+.admin-layout .small-btn { border-color:rgba(103,232,249,.35); color:#c8f7ff; background:rgba(9,29,47,.82); }
+.admin-layout .small-btn:hover { border-color:#67e8f9; box-shadow:0 0 16px rgba(34,211,238,.16); }
+.admin-layout .notice { border:1px solid rgba(251,191,36,.3); color:#fde9ad; background:rgba(78,56,12,.55); }
+.admin-layout .notice-success { border-color:rgba(74,222,128,.34); color:#b7f7d0; background:rgba(8,67,48,.5); }
+.admin-layout .modal-backdrop { background:rgba(1,8,17,.76); backdrop-filter:blur(7px); }
+.admin-layout .modal-card, .admin-layout .admin-detail-modal { border:1px solid rgba(103,232,249,.38); color:#e6f6ff; background:linear-gradient(145deg,rgba(9,28,47,.97),rgba(7,18,34,.97)); box-shadow:0 24px 70px rgba(0,0,0,.48),0 0 28px rgba(34,211,238,.13); }
+.admin-layout .admin-detail-field { border-color:rgba(103,232,249,.25); background:rgba(255,255,255,.045); }
+.admin-layout .admin-detail-field dt { color:#a5bdd0; }
+.admin-layout .admin-detail-field dd { color:#e6f6ff; }
+.admin-layout .modal-close { color:#c8f7ff; background:rgba(255,255,255,.1); }
+.admin-layout .demo-note { border:1px solid rgba(103,232,249,.22); color:#b6cbd9; background:rgba(255,255,255,.045); }
+.admin-layout .image-uploader-dropzone { border-color:rgba(103,232,249,.42); color:#a5f3fc; background:rgba(5,18,33,.62); }
+.admin-layout .image-uploader-dropzone:hover { border-color:#67e8f9; background:rgba(34,211,238,.1); }
+.admin-layout .image-uploader-dropzone small { color:#9bb8c9; }
+.admin-layout .image-uploader-thumbnail { border:1px solid rgba(103,232,249,.25); background:rgba(5,18,33,.7); }
+.admin-login { color:#e6f6ff; border-color:rgba(103,232,249,.42); background:linear-gradient(145deg,rgba(10,27,46,.94),rgba(7,18,34,.94)); box-shadow:0 20px 52px rgba(0,0,0,.32),0 0 30px rgba(34,211,238,.16); backdrop-filter:blur(18px); }
+.admin-login h1 { color:#f0fbff; text-shadow:0 0 18px rgba(34,211,238,.3); }
+.admin-login p, .admin-login .field label { color:#a5bdd0; }
+.admin-login .field input { border-color:rgba(103,232,249,.35); color:#e6f6ff; background:rgba(5,18,33,.78); color-scheme:dark; }
+.admin-login .field input:focus { border-color:#67e8f9; box-shadow:0 0 0 3px rgba(34,211,238,.14); }
+.admin-login .password-toggle { color:#9bb8c9; }
+.admin-login .password-toggle:hover { color:#a5f3fc; background:rgba(34,211,238,.12); }
+.admin-inventory-toolbar { display:grid; grid-template-columns:repeat(2,minmax(140px,1fr)) minmax(200px,1.5fr) auto; align-items:end; gap:14px; margin-bottom:16px; }
+.admin-inventory-search-input { display:flex; align-items:center; gap:9px; min-width:0; padding:0 12px; border:1px solid rgba(103,232,249,.3); border-radius:10px; color:#81dceb; background:rgba(5,18,33,.72); }
+.admin-inventory-search-input:focus-within { border-color:#67e8f9; box-shadow:0 0 0 3px rgba(34,211,238,.14); }
+.admin-inventory-search-input input { min-width:0; padding-inline:0!important; border:0!important; background:transparent!important; box-shadow:none!important; color:#e6f6ff; }
+.admin-inventory-disclaimer { margin-bottom:16px; line-height:1.65; }
+.admin-inventory-list { display:grid; gap:14px; }
+.admin-inventory-room { min-width:0; padding:17px; border:1px solid rgba(103,232,249,.25); border-radius:14px; background:rgba(255,255,255,.035); }
+.admin-inventory-room-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.admin-inventory-room-heading h2 { margin:0; color:#e6faff; font-size:17px; }
+.admin-inventory-room-heading p { margin:4px 0 0; color:#9bb8c9; font-size:12px; }
+.admin-inventory-room-meta { display:flex; flex-wrap:wrap; gap:10px 20px; margin:12px 0; color:#b6cbd9; font-size:12px; }
+.admin-inventory-night-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(128px,1fr)); gap:8px; }
+.admin-inventory-night { display:grid; align-content:start; gap:4px; min-width:0; padding:10px; border:1px solid rgba(103,232,249,.2); border-radius:10px; color:#cfe9f3; background:rgba(5,18,33,.62); font-size:11px; line-height:1.5; }
+.admin-inventory-night strong { color:#a5f3fc; font-size:12px; }
+.admin-inventory-provider-note { color:#fcd979; }
+.admin-inventory-search { min-width:0; }
 .admin-login h1 { margin:0 0 7px; font-size:26px; }
 .admin-login p { margin:0 0 23px; color:var(--muted); font-size:13px; line-height:1.6; }
 .password-field { position:relative; }
@@ -475,6 +529,8 @@ input[type="date"], input[type="number"], #mfs-transaction-id, #mfs-payer-phone 
   .detail-content { grid-template-columns:minmax(0,1fr) 285px; gap:20px; }
   .footer-grid { grid-template-columns:repeat(2,1fr); }
   .admin-stats { grid-template-columns:repeat(2,1fr); }
+  .admin-inventory-toolbar { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .admin-inventory-search { grid-column:1/-1; }
 }
 @media (max-width: 650px) {
   .container { width:calc(100% - 28px); }
@@ -570,6 +626,8 @@ input[type="date"], input[type="number"], #mfs-transaction-id, #mfs-payer-phone 
   .admin-stat strong { font-size:20px; }
   .admin-form-grid { grid-template-columns:1fr; }
   .admin-form-grid .full { grid-column:auto; }
+  .admin-inventory-toolbar { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .admin-inventory-toolbar > .hotel-location { grid-column:1/-1; }
 }
 
 @media (max-width: 767px) {

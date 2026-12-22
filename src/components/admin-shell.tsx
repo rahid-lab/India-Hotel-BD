@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BookOpenCheck, Building2, CircleDollarSign, LayoutDashboard, LogOut, Settings, Users } from "lucide-react";
+import { BookOpenCheck, Building2, CircleDollarSign, LayoutDashboard, LogOut, Settings, Users, Warehouse } from "lucide-react";
 
 const links = [
   { href: "/admin", label: "ড্যাশবোর্ড", Icon: LayoutDashboard },
+  { href: "/admin/inventory", label: "ইনভেন্টরি", Icon: Warehouse },
   { href: "/admin/hotels", label: "হোটেল", Icon: Building2 },
   { href: "/admin/bookings", label: "বুকিং", Icon: BookOpenCheck },
   { href: "/admin/markups", label: "মূল্য সমন্বয়", Icon: CircleDollarSign },

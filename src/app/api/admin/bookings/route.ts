@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { PaymentStatus } from "@prisma/client";
 import { z } from "zod";
 import { isAdmin } from "@/lib/admin";
+import { summarizeHotelMarkup } from "@/lib/admin-financials";
 import { prisma } from "@/lib/prisma";
 import { withPerformanceTiming } from "@/lib/performance";
 
@@ -62,10 +64,57 @@ export async function GET(request: Request) {
         ),
       ])
     : Promise.resolve(null);
-  const [bookings, total, stats] = await Promise.all([
+  const profitPromise = includeStats === "true"
+    ? (async () => {
+        const verifiedBookingWhere = {
+          status: { in: ["confirmed", "completed"] },
+          paymentStatus: PaymentStatus.VERIFIED,
+        };
+        const [verifiedTotals, markupGroups] = await Promise.all([
+          prisma.booking.aggregate({
+            where: verifiedBookingWhere,
+            _sum: { markupINR: true },
+            _count: { _all: true },
+          }),
+          prisma.booking.groupBy({
+            by: ["hotelId", "exchangeRate", "displayCurrency"],
+            where: verifiedBookingWhere,
+            _sum: { markupINR: true },
+            _count: { _all: true },
+          }),
+        ]);
+        const hotels = markupGroups.length
+          ? await prisma.hotel.findMany({
+              where: { id: { in: [...new Set(markupGroups.map((group) => group.hotelId))] } },
+              select: { id: true, name: true },
+            })
+          : [];
+        const hotelMarkup = summarizeHotelMarkup(
+          markupGroups.map((group) => ({
+            hotelId: group.hotelId,
+            displayCurrency: group.displayCurrency,
+            exchangeRate: Number(group.exchangeRate.toString()),
+            markupINR: Number(group._sum.markupINR?.toString() ?? 0),
+            bookingCount: group._count._all,
+          })),
+          hotels,
+        );
+        return {
+          verifiedBookingCount: verifiedTotals._count._all,
+          grossMarkupINR: Number(verifiedTotals._sum.markupINR?.toString() ?? 0),
+          grossMarkupBDT: hotelMarkup.reduce((totalMarkup, hotel) => totalMarkup + hotel.markupBDT, 0),
+          bdtMarkupBookingCount: markupGroups
+            .filter((group) => group.displayCurrency === "BDT")
+            .reduce((count, group) => count + group._count._all, 0),
+          hotelMarkup,
+        };
+      })()
+    : Promise.resolve(null);
+  const [bookings, total, stats, profit] = await Promise.all([
     bookingsPromise,
     totalPromise,
     statsPromise,
+    profitPromise,
   ]);
   const nextOffset = offset + bookings.length < total ? offset + bookings.length : null;
   return NextResponse.json(
@@ -86,6 +135,11 @@ export async function GET(request: Request) {
               bookingCount: stats[0],
               totalBookings: total,
               revenue: Number(stats[1]._sum.displayPrice?.toString() ?? 0),
+              verifiedBookingCount: profit?.verifiedBookingCount ?? 0,
+              grossMarkupINR: profit?.grossMarkupINR ?? 0,
+              grossMarkupBDT: profit?.grossMarkupBDT ?? 0,
+              bdtMarkupBookingCount: profit?.bdtMarkupBookingCount ?? 0,
+              hotelMarkup: profit?.hotelMarkup ?? [],
             },
           }
         : {}),

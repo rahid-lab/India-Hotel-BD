@@ -12,6 +12,7 @@
     "test:hotel-api": "tsx scripts/test-hotel-api.ts",
     "test:sslcommerz": "tsx scripts/test-sslcommerz.ts",
     "test:booking-inventory": "tsx scripts/test-booking-inventory.ts",
+    "test:admin-inventory": "tsx scripts/test-admin-inventory.ts",
     "test:booking-deletion": "tsx scripts/test-booking-deletion.ts",
     "test:booking-receipt": "tsx scripts/test-booking-receipt.ts",
     "test:manual-booking-validation": "tsx scripts/test-manual-booking-validation.ts",
