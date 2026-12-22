@@ -490,6 +490,12 @@ input[type="date"], input[type="number"], #mfs-transaction-id, #mfs-payer-phone 
 .admin-inventory-search { min-width:0; }
 .admin-login h1 { margin:0 0 7px; font-size:26px; }
 .admin-login p { margin:0 0 23px; color:var(--muted); font-size:13px; line-height:1.6; }
+.admin-login .kicker { color:#67e8f9; text-shadow:0 0 12px rgba(34,211,238,.36); }
+.admin-login p { color:#b6cbd9; }
+.admin-login .demo-note { border:1px solid rgba(103,232,249,.24); color:#b6cbd9; background:rgba(255,255,255,.045); }
+.admin-login .demo-note code { color:#a5f3fc; }
+.admin-login .error-text { color:#fca5a5; }
+.admin-login .btn-ghost { color:#a5f3fc; }
 .password-field { position:relative; }
 .password-field input { padding-right:46px; }
 .password-toggle { position:absolute; right:8px; top:50%; width:34px; height:34px; display:grid; place-items:center; padding:0; border:0; border-radius:8px; color:var(--muted); background:transparent; transform:translateY(-50%); cursor:pointer; }
