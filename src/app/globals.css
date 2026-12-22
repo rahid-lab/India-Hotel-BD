@@ -292,18 +292,29 @@ input[type="date"], input[type="number"], #mfs-transaction-id, #mfs-payer-phone 
 .form-stack { display: grid; gap: 15px; }
 .checkout-form {
   padding: 23px;
-  border: 1px solid var(--line);
+  border: 1px solid #e6e9e3 !important;
   border-radius: 18px;
-  background: #fff;
+  background: #fff !important;
+  color: #15291f !important;
   box-shadow: 0 16px 38px rgba(27,55,39,.12);
   backdrop-filter: none;
 }
 .checkout-form .field input,
 .checkout-form .field select,
 .checkout-form .field textarea {
-  background: #fff;
-  -webkit-text-fill-color: var(--ink);
+  appearance: none;
+  opacity: 1 !important;
+  background: #fff !important;
+  background-color: #fff !important;
+  color: #15291f !important;
+  -webkit-text-fill-color: #15291f !important;
   color-scheme: light;
+}
+.checkout-form .field label,
+.checkout-form .field-label,
+.checkout-form h2,
+.checkout-form p {
+  color: #15291f !important;
 }
 .checkout-form .field input:-webkit-autofill,
 .checkout-form .field input:-webkit-autofill:hover,
