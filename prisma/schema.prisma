@@ -144,6 +144,7 @@ model Booking {
   status            String        @default("confirmed")
   basePriceINR      Decimal
   markupINR         Decimal
+  operatingCostINR  Decimal       @default(0)
   finalPriceINR     Decimal
   displayPrice      Decimal
   displayCurrency   String        @default("BDT")

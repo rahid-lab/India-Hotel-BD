@@ -304,6 +304,9 @@ export function ExchangeRateTopbar() {
 }
 
 export function SiteFooter() {
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <footer className="site-footer">
       <div className="container">

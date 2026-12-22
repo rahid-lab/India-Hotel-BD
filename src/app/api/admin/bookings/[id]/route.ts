@@ -11,9 +11,17 @@ import {
 const schema = z.object({
   status: z.enum(["confirmed", "cancelled", "completed"]),
 });
+const operatingCostSchema = z.object({
+  operatingCostINR: z.number().finite().min(0).max(10_000_000),
+}).strict();
 const verifyManualPaymentSchema = z.object({ verifyManualPayment: z.literal(true) });
 const refundManualPaymentSchema = z.object({ markManualRefunded: z.literal(true) });
-const paymentSchema = z.union([schema, verifyManualPaymentSchema, refundManualPaymentSchema]);
+const paymentSchema = z.union([
+  schema,
+  operatingCostSchema,
+  verifyManualPaymentSchema,
+  refundManualPaymentSchema,
+]);
 
 class BookingPaymentRequiredError extends Error {}
 class BookingRefundRequiredError extends Error {}
@@ -38,6 +46,12 @@ export async function PATCH(
     booking = await withSerializableRetry(async (transaction) => {
       const current = await transaction.booking.findUnique({ where: { id } });
       if (!current) return null;
+      if ("operatingCostINR" in parsed.data) {
+        return transaction.booking.update({
+          where: { id },
+          data: { operatingCostINR: parsed.data.operatingCostINR },
+        });
+      }
       if ("markManualRefunded" in parsed.data) {
         if (
           !(

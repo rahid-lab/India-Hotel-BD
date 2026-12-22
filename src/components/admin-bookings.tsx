@@ -37,6 +37,7 @@ type AdminBooking = {
   adminNote: string | null;
   basePriceINR: number;
   markupINR: number;
+  operatingCostINR: number;
   finalPriceINR: number;
   displayPrice: number;
   displayCurrency: string;
@@ -91,6 +92,8 @@ export function AdminBookings() {
   const [nextOffset, setNextOffset] = useState<number | null>(null);
   const [totalBookings, setTotalBookings] = useState(0);
   const [viewingBooking, setViewingBooking] = useState<AdminBooking | null>(null);
+  const [operatingCostDraft, setOperatingCostDraft] = useState("");
+  const [savingOperatingCost, setSavingOperatingCost] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [rejectionReasons, setRejectionReasons] = useState<Record<string, string>>({});
   const deletableBookings = bookings
@@ -172,6 +175,40 @@ export function AdminBookings() {
       await load();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "স্ট্যাটাস পরিবর্তন হয়নি।");
+    }
+  }
+
+  async function saveOperatingCost() {
+    if (!viewingBooking) return;
+    if (!operatingCostDraft.trim()) {
+      setError("খরচ লিখুন; শূন্য খরচ হলে ০ দিন।");
+      return;
+    }
+    const operatingCostINR = Number(operatingCostDraft);
+    if (!Number.isFinite(operatingCostINR) || operatingCostINR < 0 || operatingCostINR > 10_000_000) {
+      setError("খরচ ০ থেকে ১ কোটি INR-এর মধ্যে লিখুন।");
+      return;
+    }
+
+    setSavingOperatingCost(true);
+    setError("");
+    setSuccess("");
+    try {
+      const response = await fetch(`/api/admin/bookings/${viewingBooking.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ operatingCostINR }),
+      });
+      await readAdminResponse<Record<string, unknown>>(response, "খরচ সংরক্ষণ হয়নি।");
+      setViewingBooking((current) =>
+        current ? { ...current, operatingCostINR } : current,
+      );
+      setSuccess("বুকিংয়ের খরচ সংরক্ষণ হয়েছে।");
+      await load();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "খরচ সংরক্ষণ হয়নি।");
+    } finally {
+      setSavingOperatingCost(false);
     }
   }
 
@@ -268,7 +305,7 @@ export function AdminBookings() {
 
   return (
     <>
-      <div className="admin-title"><div><h1>বুকিং পরিচালনা</h1><p>অতিথি, পেমেন্ট ও বুকিংয়ের অবস্থা দেখুন। ওয়ালেটের হিসাবের সঙ্গে পেমেন্ট মিলিয়ে নিন; সরবরাহকারীর বুকিং হলে তার নিশ্চয়তা পাওয়ার পর বুকিং নিশ্চিত করুন। হোটেলের মূল মূল্য ও যোগ করা gross markup আলাদা; markup থেকে পরিচালন/পেমেন্ট খরচ বাদ দেওয়া হয়নি।</p></div><span className="status-pill">ওয়ালেট পেমেন্ট যাচাই</span></div>
+      <div className="admin-title"><div><h1>বুকিং পরিচালনা</h1><p>অতিথি, পেমেন্ট ও বুকিংয়ের অবস্থা দেখুন। সরবরাহকারীর বুকিং হলে বাইরে থেকে নিশ্চিত করে তারপর বুকিং নিশ্চিত করুন। নেট লাভে এই প্যানেলে নথিভুক্ত INR খরচ বাদ যায়।</p></div><span className="status-pill">ওয়ালেট পেমেন্ট যাচাই</span></div>
       {error && <div className="notice" role="alert" style={{ marginBottom: 15 }}>{error}</div>}
       {success && <div className="notice" role="status" style={{ marginBottom: 15 }}>{success}</div>}
       <div className="admin-card">
@@ -294,7 +331,7 @@ export function AdminBookings() {
                     onChange={(event) => toggleAllDeletableBookings(event.target.checked)}
                     disabled={!deletableBookings.length || deleting}
                   /></th>
-                  <th>রেফারেন্স</th><th>অতিথি</th><th>হোটেল / রুম</th><th>তারিখ / অতিথি</th><th>মোট</th><th>যোগ করা মার্কআপ</th><th>পেমেন্ট</th><th>মাধ্যম / প্রেরকের নম্বর / TrxID</th><th>বুকিং / করণীয়</th>
+                  <th>রেফারেন্স</th><th>অতিথি</th><th>হোটেল / রুম</th><th>তারিখ / অতিথি</th><th>মোট</th><th>গ্রস / নেট লাভ</th><th>পেমেন্ট</th><th>মাধ্যম / প্রেরকের নম্বর / TrxID</th><th>বুকিং / করণীয়</th>
                 </tr></thead>
                 <tbody>{bookings.map((booking) => {
                   const canDelete = isBulkDeletablePaymentStatus(booking.paymentStatus);
@@ -320,7 +357,8 @@ export function AdminBookings() {
                       <td>{booking.displayCurrency} {new Intl.NumberFormat("bn-BD").format(booking.displayPrice)}</td>
                       <td>
                         <strong>{booking.displayCurrency} {formatAdminAmount(markupInDisplayCurrency(booking.markupINR, booking.exchangeRate))}</strong>
-                        <br /><span className="hotel-location">INR {formatAdminAmount(booking.markupINR)}</span>
+                        <br /><span className="hotel-location">গ্রস · INR {formatAdminAmount(booking.markupINR)}</span>
+                        <br /><span className="hotel-location">নেট · {booking.displayCurrency} {formatAdminAmount(markupInDisplayCurrency(booking.markupINR - booking.operatingCostINR, booking.exchangeRate))}</span>
                       </td>
                       <td><span className={`status-pill ${booking.paymentStatus === "PENDING" ? "pending" : ""}`}>
                         {booking.paymentStatus}
@@ -340,7 +378,10 @@ export function AdminBookings() {
                         <button
                           className="small-btn"
                           aria-label={`${booking.bookingRef} বুকিংয়ের বিস্তারিত দেখুন`}
-                          onClick={() => setViewingBooking(booking)}
+                          onClick={() => {
+                            setOperatingCostDraft(String(booking.operatingCostINR));
+                            setViewingBooking(booking);
+                          }}
                         >বিস্তারিত দেখুন</button><br />
                         <span className={`status-pill ${booking.bookingStatus === "PENDING" ? "pending" : ""}`}>
                           {booking.bookingStatus}
@@ -451,14 +492,40 @@ export function AdminBookings() {
             { label: "অ্যাডমিন-যোগ করা markup (গ্রস)", value: `INR ${new Intl.NumberFormat("en-IN").format(viewingBooking.markupINR)}` },
             { label: "বুকিংয়ের মুদ্রায় markup", value: `${viewingBooking.displayCurrency} ${formatAdminAmount(markupInDisplayCurrency(viewingBooking.markupINR, viewingBooking.exchangeRate))}` },
             {
-              label: "markup হিসাব",
+              label: "অপারেটিং/পেমেন্ট খরচ (INR)",
+              value: (
+                <div className="admin-cost-editor">
+                  <input
+                    aria-label="এই বুকিংয়ের অতিরিক্ত খরচ INR"
+                    type="number"
+                    min="0"
+                    max="10000000"
+                    step=".01"
+                    value={operatingCostDraft}
+                    onChange={(event) => setOperatingCostDraft(event.target.value)}
+                  />
+                  <button
+                    className="small-btn"
+                    type="button"
+                    onClick={() => void saveOperatingCost()}
+                    disabled={savingOperatingCost}
+                  >{savingOperatingCost ? "সংরক্ষণ…" : "খরচ সংরক্ষণ"}</button>
+                </div>
+              ),
+            },
+            {
+              label: "নেট লাভ (গ্রস markup − নথিভুক্ত খরচ)",
+              value: `INR ${new Intl.NumberFormat("en-IN").format(viewingBooking.markupINR - viewingBooking.operatingCostINR)} · ${viewingBooking.displayCurrency} ${formatAdminAmount(markupInDisplayCurrency(viewingBooking.markupINR - viewingBooking.operatingCostINR, viewingBooking.exchangeRate))}`,
+            },
+            {
+              label: "লাভের হিসাব",
               value:
                 viewingBooking.paymentStatus === "VERIFIED" &&
                 ["confirmed", "completed"].includes(viewingBooking.status)
-                  ? "পেমেন্ট যাচাইকৃত ও বুকিং নিশ্চিত; পরিচালন/পেমেন্ট খরচ বাদে"
+                  ? "গ্রস লাভ নিশ্চিত বুকিংয়ের markup। নেট লাভ থেকে শুধু এখানে নথিভুক্ত খরচ বাদ যায়।"
                   : viewingBooking.status === "cancelled"
-                    ? "বাতিল বুকিং—এটি লাভ হিসেবে গণ্য নয়"
-                    : "সম্ভাব্য markup—বুকিং নিশ্চিত না হওয়া পর্যন্ত গ্রস অনুমান",
+                    ? "বাতিল বুকিং—ড্যাশবোর্ডের লাভে গণ্য নয়"
+                    : "অনুমানভিত্তিক লাভ—পেমেন্ট যাচাই ও বুকিং নিশ্চিত না হওয়া পর্যন্ত ড্যাশবোর্ডে গণ্য নয়",
             },
             { label: "চূড়ান্ত মূল্য", value: `INR ${new Intl.NumberFormat("en-IN").format(viewingBooking.finalPriceINR)}` },
             { label: "প্রদর্শিত মোট", value: `${viewingBooking.displayCurrency} ${new Intl.NumberFormat("bn-BD").format(viewingBooking.displayPrice)}` },

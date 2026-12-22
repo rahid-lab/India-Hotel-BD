@@ -203,6 +203,8 @@ export function AdminInventory() {
       <div className="notice admin-inventory-disclaimer" role="note">
         নিজস্ব হোটেলের খালি রুম বুকিং-ডেটা থেকে হিসাব করা হয়। API/সরবরাহকারীর হোটেলের
         সংখ্যা কেবল সংরক্ষিত snapshot; সরবরাহকারীর লাইভ stock বা বুকিং নিশ্চিত করে না।
+        এই integration-এ supplier booking API নেই; বাইরে থেকে supplier confirmation পাওয়ার
+        পরেই admin বুকিং নিশ্চিত করবেন।
       </div>
 
       <section className="admin-card admin-inventory-list" aria-label="রুমভিত্তিক ইনভেন্টরি">

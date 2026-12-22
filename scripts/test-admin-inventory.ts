@@ -73,10 +73,10 @@ assert.equal(markupInDisplayCurrency(100, 1.35), 135);
 assert.deepEqual(
   summarizeHotelMarkup(
     [
-      { hotelId: "hotel-a", displayCurrency: "BDT", exchangeRate: 1.35, markupINR: 100, bookingCount: 2 },
-      { hotelId: "hotel-a", displayCurrency: "BDT", exchangeRate: 1.4, markupINR: 50, bookingCount: 1 },
-      { hotelId: "hotel-a", displayCurrency: "INR", exchangeRate: 1, markupINR: 50, bookingCount: 1 },
-      { hotelId: "hotel-b", displayCurrency: "BDT", exchangeRate: 1.35, markupINR: 200, bookingCount: 1 },
+      { hotelId: "hotel-a", displayCurrency: "BDT", exchangeRate: 1.35, markupINR: 100, operatingCostINR: 20, bookingCount: 2 },
+      { hotelId: "hotel-a", displayCurrency: "BDT", exchangeRate: 1.4, markupINR: 50, operatingCostINR: 10, bookingCount: 1 },
+      { hotelId: "hotel-a", displayCurrency: "INR", exchangeRate: 1, markupINR: 50, operatingCostINR: 5, bookingCount: 1 },
+      { hotelId: "hotel-b", displayCurrency: "BDT", exchangeRate: 1.35, markupINR: 200, operatingCostINR: 50, bookingCount: 1 },
     ],
     [
       { id: "hotel-a", name: "Hotel A" },
@@ -91,6 +91,9 @@ assert.deepEqual(
       bdtBookingCount: 1,
       markupINR: 200,
       markupBDT: 270,
+      operatingCostINR: 50,
+      netProfitINR: 150,
+      netProfitBDT: 202.5,
     },
     {
       hotelId: "hotel-a",
@@ -99,6 +102,9 @@ assert.deepEqual(
       bdtBookingCount: 3,
       markupINR: 200,
       markupBDT: 205,
+      operatingCostINR: 35,
+      netProfitINR: 165,
+      netProfitBDT: 164,
     },
   ],
 );

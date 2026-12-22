@@ -3,6 +3,7 @@ export type HotelMarkupGroup = {
   displayCurrency: string;
   exchangeRate: number;
   markupINR: number;
+  operatingCostINR?: number;
   bookingCount: number;
 };
 
@@ -13,6 +14,9 @@ export type HotelMarkupSummary = {
   bdtBookingCount: number;
   markupINR: number;
   markupBDT: number;
+  operatingCostINR: number;
+  netProfitINR: number;
+  netProfitBDT: number;
 };
 
 export function summarizeHotelMarkup(
@@ -30,12 +34,22 @@ export function summarizeHotelMarkup(
       bdtBookingCount: 0,
       markupINR: 0,
       markupBDT: 0,
+      operatingCostINR: 0,
+      netProfitINR: 0,
+      netProfitBDT: 0,
     };
+    const operatingCostINR = group.operatingCostINR ?? 0;
     current.bookingCount += group.bookingCount;
     current.markupINR += group.markupINR;
+    current.operatingCostINR += operatingCostINR;
+    current.netProfitINR += group.markupINR - operatingCostINR;
     if (group.displayCurrency === "BDT") {
       current.bdtBookingCount += group.bookingCount;
       current.markupBDT += markupInDisplayCurrency(group.markupINR, group.exchangeRate);
+      current.netProfitBDT += markupInDisplayCurrency(
+        group.markupINR - operatingCostINR,
+        group.exchangeRate,
+      );
     }
     summaries.set(group.hotelId, current);
   }

@@ -73,13 +73,13 @@ export async function GET(request: Request) {
         const [verifiedTotals, markupGroups] = await Promise.all([
           prisma.booking.aggregate({
             where: verifiedBookingWhere,
-            _sum: { markupINR: true },
+            _sum: { markupINR: true, operatingCostINR: true },
             _count: { _all: true },
           }),
           prisma.booking.groupBy({
             by: ["hotelId", "exchangeRate", "displayCurrency"],
             where: verifiedBookingWhere,
-            _sum: { markupINR: true },
+            _sum: { markupINR: true, operatingCostINR: true },
             _count: { _all: true },
           }),
         ]);
@@ -95,6 +95,7 @@ export async function GET(request: Request) {
             displayCurrency: group.displayCurrency,
             exchangeRate: Number(group.exchangeRate.toString()),
             markupINR: Number(group._sum.markupINR?.toString() ?? 0),
+            operatingCostINR: Number(group._sum.operatingCostINR?.toString() ?? 0),
             bookingCount: group._count._all,
           })),
           hotels,
@@ -103,6 +104,11 @@ export async function GET(request: Request) {
           verifiedBookingCount: verifiedTotals._count._all,
           grossMarkupINR: Number(verifiedTotals._sum.markupINR?.toString() ?? 0),
           grossMarkupBDT: hotelMarkup.reduce((totalMarkup, hotel) => totalMarkup + hotel.markupBDT, 0),
+          operatingCostINR: Number(verifiedTotals._sum.operatingCostINR?.toString() ?? 0),
+          netProfitINR:
+            Number(verifiedTotals._sum.markupINR?.toString() ?? 0) -
+            Number(verifiedTotals._sum.operatingCostINR?.toString() ?? 0),
+          netProfitBDT: hotelMarkup.reduce((totalProfit, hotel) => totalProfit + hotel.netProfitBDT, 0),
           bdtMarkupBookingCount: markupGroups
             .filter((group) => group.displayCurrency === "BDT")
             .reduce((count, group) => count + group._count._all, 0),
@@ -123,6 +129,7 @@ export async function GET(request: Request) {
         ...booking,
         basePriceINR: Number(booking.basePriceINR.toString()),
         markupINR: Number(booking.markupINR.toString()),
+        operatingCostINR: Number(booking.operatingCostINR.toString()),
         finalPriceINR: Number(booking.finalPriceINR.toString()),
         displayPrice: Number(booking.displayPrice.toString()),
         exchangeRate: Number(booking.exchangeRate.toString()),
@@ -138,6 +145,9 @@ export async function GET(request: Request) {
               verifiedBookingCount: profit?.verifiedBookingCount ?? 0,
               grossMarkupINR: profit?.grossMarkupINR ?? 0,
               grossMarkupBDT: profit?.grossMarkupBDT ?? 0,
+              operatingCostINR: profit?.operatingCostINR ?? 0,
+              netProfitINR: profit?.netProfitINR ?? 0,
+              netProfitBDT: profit?.netProfitBDT ?? 0,
               bdtMarkupBookingCount: profit?.bdtMarkupBookingCount ?? 0,
               hotelMarkup: profit?.hotelMarkup ?? [],
             },

@@ -34,6 +34,7 @@ const booking: ReceiptBooking = {
   status: "confirmed",
   basePriceINR: new Prisma.Decimal("24553"),
   markupINR: new Prisma.Decimal("2455"),
+  operatingCostINR: new Prisma.Decimal("0"),
   finalPriceINR: new Prisma.Decimal("27008"),
   displayPrice: new Prisma.Decimal("36521"),
   displayCurrency: "BDT",

@@ -75,10 +75,13 @@ export function AdminHotels() {
   const [editForm, setEditForm] = useState<EditHotelForm>(emptyEditHotel);
   const [states, setStates] = useState<State[]>([]);
   const [districts, setDistricts] = useState<District[]>([]);
+  const [editDistricts, setEditDistricts] = useState<District[]>([]);
   const [availableLocations, setAvailableLocations] = useState<HotelLocation[]>([]);
   const [selectedStateCode, setSelectedStateCode] = useState("");
+  const [editSelectedStateCode, setEditSelectedStateCode] = useState("");
   const [statesLoading, setStatesLoading] = useState(true);
   const [districtsLoading, setDistrictsLoading] = useState(false);
+  const [editDistrictsLoading, setEditDistrictsLoading] = useState(false);
   const [locationsError, setLocationsError] = useState("");
   const [busy, setBusy] = useState(false);
   const [imagesUploading, setImagesUploading] = useState(false);
@@ -153,6 +156,22 @@ export function AdminHotels() {
     return () => { active = false; };
   }, [selectedStateCode]);
 
+  useEffect(() => {
+    if (!editSelectedStateCode) return;
+
+    let active = true;
+    fetch(`/api/locations/districts?stateCode=${encodeURIComponent(editSelectedStateCode)}`)
+      .then((response) =>
+        readAdminResponse<{ districts: District[] }>(response, "জেলা লোড হয়নি।"),
+      )
+      .then((data) => { if (active) setEditDistricts(data.districts); })
+      .catch((caught: unknown) => {
+        if (active) setLocationsError(caught instanceof Error ? caught.message : "জেলা লোড হয়নি।");
+      })
+      .finally(() => { if (active) setEditDistrictsLoading(false); });
+    return () => { active = false; };
+  }, [editSelectedStateCode]);
+
   async function createHotel(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true); setError(""); setSuccess("");
@@ -199,6 +218,11 @@ export function AdminHotels() {
     setSuccess("");
     setEditing(hotel);
     setEditImagesUploading(false);
+    const stateCode =
+      states.find((state) => state.name.toLocaleLowerCase() === hotel.state.toLocaleLowerCase())?.code ?? "";
+    setEditSelectedStateCode(stateCode);
+    setEditDistricts([]);
+    setEditDistrictsLoading(Boolean(stateCode));
     setEditForm({
       name: hotel.name,
       nameBn: hotel.nameBn,
@@ -482,8 +506,51 @@ export function AdminHotels() {
           )}
           <div className="field"><label htmlFor="edit-hotel-name">হোটেলের নাম</label><input id="edit-hotel-name" value={editForm.name} onChange={(event) => setEditForm({ ...editForm, name: event.target.value })} minLength={2} maxLength={100} required /></div>
           <div className="field"><label htmlFor="edit-hotel-name-bn">বাংলা নাম</label><input id="edit-hotel-name-bn" value={editForm.nameBn} onChange={(event) => setEditForm({ ...editForm, nameBn: event.target.value })} minLength={2} maxLength={100} required /></div>
-          <div className="field"><label htmlFor="edit-hotel-state">রাজ্য</label><input id="edit-hotel-state" value={editForm.state} onChange={(event) => setEditForm({ ...editForm, state: event.target.value })} minLength={2} maxLength={80} required /></div>
-          <div className="field"><label htmlFor="edit-hotel-district">জেলা</label><input id="edit-hotel-district" value={editForm.district} onChange={(event) => setEditForm({ ...editForm, district: event.target.value })} minLength={2} maxLength={80} required /></div>
+          <div className="field">
+            <label htmlFor="edit-hotel-state">রাজ্য</label>
+            <select
+              id="edit-hotel-state"
+              value={editSelectedStateCode || (editForm.state ? "__current__" : "")}
+              disabled={statesLoading}
+              required
+              onChange={(event) => {
+                const code = event.target.value;
+                const state = states.find((item) => item.code === code);
+                if (!state) return;
+                setEditSelectedStateCode(code);
+                setEditDistricts([]);
+                setEditDistrictsLoading(true);
+                setEditForm((current) => ({ ...current, state: state.name, district: "" }));
+                setLocationsError("");
+              }}
+            >
+              <option value="">{statesLoading ? "রাজ্য লোড হচ্ছে…" : "রাজ্য নির্বাচন করুন"}</option>
+              {editForm.state && !editSelectedStateCode && (
+                <option value="__current__">{editForm.state} · বর্তমান</option>
+              )}
+              {states.map((state) => <option key={state.code} value={state.code}>{state.name}</option>)}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="edit-hotel-district">জেলা</label>
+            <select
+              id="edit-hotel-district"
+              value={editDistricts.find((district) => district.name === editForm.district)?.code ??
+                (editForm.district ? "__current__" : "")}
+              disabled={!editSelectedStateCode || editDistrictsLoading}
+              required
+              onChange={(event) => {
+                const district = editDistricts.find((item) => item.code === event.target.value);
+                if (district) setEditForm((current) => ({ ...current, district: district.name }));
+              }}
+            >
+              <option value="">{editDistrictsLoading ? "জেলা লোড হচ্ছে…" : "জেলা নির্বাচন করুন"}</option>
+              {editForm.district && !editDistricts.some((district) => district.name === editForm.district) && (
+                <option value="__current__">{editForm.district} · বর্তমান</option>
+              )}
+              {editDistricts.map((district) => <option key={district.code} value={district.code}>{district.name}</option>)}
+            </select>
+          </div>
           <div className="field"><label htmlFor="edit-hotel-city">শহর</label><input id="edit-hotel-city" value={editForm.city} onChange={(event) => setEditForm({ ...editForm, city: event.target.value })} minLength={2} maxLength={80} required /></div>
           <div className="field"><label htmlFor="edit-hotel-address">ঠিকানা</label><input id="edit-hotel-address" value={editForm.address} onChange={(event) => setEditForm({ ...editForm, address: event.target.value })} minLength={5} maxLength={200} required /></div>
           <div className="field"><label htmlFor="edit-hotel-stars">তারকা</label><select id="edit-hotel-stars" value={editForm.starRating} onChange={(event) => setEditForm({ ...editForm, starRating: Number(event.target.value) })}>{[0, 1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value === 0 ? "তথ্য নেই" : `${value} তারকা`}</option>)}</select></div>
