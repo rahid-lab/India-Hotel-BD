@@ -97,16 +97,17 @@ async function main() {
       `data:image/png;base64,${barcodeBuffer.toString("base64")}`,
     ),
   );
+  if (process.env.BOOKING_RECEIPT_PREVIEW_PATH) {
+    await writeFile(process.env.BOOKING_RECEIPT_PREVIEW_PATH, pdfBuffer);
+  }
   const pdfSource = pdfBuffer.toString("latin1");
   const pageCount = [...pdfSource.matchAll(/\/Type\s*\/Page\b/g)].length;
   const imageCount = [...pdfSource.matchAll(/\/Subtype\s*\/Image\b/g)].length;
 
   assert.equal(pdfBuffer.subarray(0, 4).toString(), "%PDF");
+  assert.ok(pdfSource.includes("HindSiliguri"), "The PDF must embed the Bengali font.");
   assert.equal(pageCount, 1, "The receipt must fit a single A4 page.");
   assert.ok(imageCount >= 2, "The PDF must embed both the QR and Code 128 barcode.");
-  if (process.env.BOOKING_RECEIPT_PREVIEW_PATH) {
-    await writeFile(process.env.BOOKING_RECEIPT_PREVIEW_PATH, pdfBuffer);
-  }
   console.log("Booking receipt PDF one-page and QR/barcode checks passed.");
 }
 

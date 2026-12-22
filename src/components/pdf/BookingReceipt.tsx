@@ -36,18 +36,18 @@ export type ReceiptBooking = Omit<BookingFromDatabase, "user"> & {
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 22,
+    paddingTop: 16,
     paddingHorizontal: 30,
-    paddingBottom: 18,
+    paddingBottom: 14,
     backgroundColor: "#ffffff",
     color: "#182b3d",
-    fontFamily: "NotoSansBengali",
+    fontFamily: "HindSiliguri",
     fontSize: 8.5,
     lineHeight: 1.4,
   },
   header: {
-    marginBottom: 8,
-    paddingBottom: 8,
+    marginBottom: 6,
+    paddingBottom: 6,
     borderBottomColor: "#102b46",
     borderBottomWidth: 2,
   },
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
   },
   brand: {
     color: "#102b46",
-    fontFamily: "NotoSansBengali",
+    fontFamily: "HindSiliguri",
     fontSize: 17,
     fontWeight: "bold",
   },
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     color: "#53645a",
   },
   sectionBlock: {
-    marginBottom: 7,
+    marginBottom: 5,
   },
   sectionTopRule: {
     borderTopColor: "#102b46",
@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: "#102b46",
-    fontSize: 9.5,
+    fontSize: 10.5,
     fontWeight: "bold",
     marginBottom: 3,
   },
@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   },
   infoGrid: {
     flexDirection: "row",
-    marginBottom: 7,
+    marginBottom: 4,
   },
   infoColumn: {
     width: "50%",
@@ -167,11 +167,11 @@ const styles = StyleSheet.create({
   },
   infoHeaderText: {
     color: "#ffffff",
-    fontSize: 8,
+    fontSize: 9,
     fontWeight: "bold",
   },
   infoCard: {
-    minHeight: 66,
+    minHeight: 58,
     paddingHorizontal: 8,
     paddingVertical: 6,
     borderColor: "#cad4df",
@@ -188,13 +188,13 @@ const styles = StyleSheet.create({
   },
   hotelName: {
     color: "#1d2c3b",
-    fontSize: 9.5,
+    fontSize: 10.5,
     fontWeight: "bold",
     marginBottom: 2,
   },
   hotelNameBn: {
     color: "#526171",
-    fontSize: 7.5,
+    fontSize: 8.5,
     marginBottom: 3,
   },
   stars: {
@@ -203,12 +203,12 @@ const styles = StyleSheet.create({
   },
   hotelAddress: {
     color: "#435466",
-    fontSize: 7,
-    lineHeight: 1.4,
+    fontSize: 8.2,
+    lineHeight: 1.5,
   },
   verifiedBadge: {
     color: "#236943",
-    fontSize: 6.8,
+    fontSize: 7.5,
     fontWeight: "bold",
     marginTop: 3,
   },
@@ -219,28 +219,28 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     color: "#283b4e",
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: "bold",
     width: "29%",
   },
   detailValue: {
     color: "#293b4d",
-    fontSize: 7,
+    fontSize: 8,
     width: "71%",
-    lineHeight: 1.35,
+    lineHeight: 1.45,
   },
   staySection: {
     marginBottom: 7,
   },
   stayRow: {
     flexDirection: "row",
-    minHeight: 27,
+    minHeight: 26,
   },
   stayLabelCell: {
     width: "18%",
     justifyContent: "center",
     paddingHorizontal: 7,
-    paddingVertical: 5,
+    paddingVertical: 3,
     borderColor: "#cad4df",
     borderWidth: 0.6,
     backgroundColor: "#f1f5f9",
@@ -249,25 +249,25 @@ const styles = StyleSheet.create({
     width: "32%",
     justifyContent: "center",
     paddingHorizontal: 7,
-    paddingVertical: 5,
+    paddingVertical: 3,
     borderColor: "#cad4df",
     borderWidth: 0.6,
     backgroundColor: "#ffffff",
   },
   stayLabel: {
     color: "#33475a",
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: "bold",
   },
   stayValue: {
     color: "#1f2f40",
-    fontSize: 7.2,
+    fontSize: 8.2,
     fontWeight: "bold",
-    lineHeight: 1.35,
+    lineHeight: 1.45,
     wordBreak: "normal",
   },
   priceTable: {
-    marginBottom: 7,
+    marginBottom: 5,
     borderColor: "#cad4df",
     borderWidth: 0.6,
   },
@@ -278,17 +278,17 @@ const styles = StyleSheet.create({
   priceHeaderLabel: {
     width: "76%",
     paddingHorizontal: 8,
-    paddingVertical: 5,
+    paddingVertical: 4,
     color: "#ffffff",
-    fontSize: 7.5,
+    fontSize: 8.2,
     fontWeight: "bold",
   },
   priceHeaderValue: {
     width: "24%",
     paddingHorizontal: 8,
-    paddingVertical: 5,
+    paddingVertical: 4,
     color: "#ffffff",
-    fontSize: 7.5,
+    fontSize: 8.2,
     fontWeight: "bold",
     textAlign: "right",
   },
@@ -300,17 +300,17 @@ const styles = StyleSheet.create({
   },
   priceLabel: {
     color: "#34485b",
-    fontSize: 7.2,
+    fontSize: 8.2,
     width: "76%",
     paddingHorizontal: 8,
-    paddingVertical: 5,
+    paddingVertical: 4,
   },
   priceValue: {
     color: "#24384c",
-    fontSize: 7.2,
+    fontSize: 8.2,
     width: "24%",
     paddingHorizontal: 8,
-    paddingVertical: 5,
+    paddingVertical: 4,
     textAlign: "right",
   },
   priceTotalRow: {
@@ -320,16 +320,16 @@ const styles = StyleSheet.create({
   },
   inrTotal: {
     color: "#102b46",
-    fontSize: 8,
+    fontSize: 9,
     fontWeight: "bold",
-    paddingVertical: 6,
+    paddingVertical: 5,
   },
   bdtBox: {
     backgroundColor: "#f1f5f9",
   },
   bdtTotal: {
     color: "#236943",
-    fontSize: 8.5,
+    fontSize: 9.5,
     fontWeight: "bold",
   },
   rateText: {
@@ -342,13 +342,13 @@ const styles = StyleSheet.create({
   },
   paymentRow: {
     flexDirection: "row",
-    minHeight: 26,
+    minHeight: 25,
   },
   paymentLabelCell: {
     width: "18%",
     justifyContent: "center",
     paddingHorizontal: 7,
-    paddingVertical: 5,
+    paddingVertical: 3,
     borderColor: "#cad4df",
     borderWidth: 0.6,
     backgroundColor: "#f1f5f9",
@@ -357,20 +357,20 @@ const styles = StyleSheet.create({
     width: "32%",
     justifyContent: "center",
     paddingHorizontal: 7,
-    paddingVertical: 5,
+    paddingVertical: 3,
     borderColor: "#cad4df",
     borderWidth: 0.6,
     backgroundColor: "#ffffff",
   },
   paymentLabel: {
     color: "#33475a",
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: "bold",
   },
   paymentValue: {
     color: "#24384c",
-    fontSize: 7,
-    lineHeight: 1.35,
+    fontSize: 8,
+    lineHeight: 1.45,
   },
   noteBox: {
     backgroundColor: "#f8fafc",
@@ -378,12 +378,12 @@ const styles = StyleSheet.create({
     borderLeftColor: "#236943",
     borderLeftWidth: 3,
     borderWidth: 1,
-    marginBottom: 7,
-    padding: 6,
+    marginBottom: 5,
+    padding: 4,
   },
   noteText: {
     color: "#34485b",
-    fontSize: 7,
+    fontSize: 8,
     lineHeight: 1.45,
   },
   footerGrid: {
@@ -392,14 +392,14 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   contactCard: {
-    width: "60%",
+    width: "66%",
     paddingTop: 5,
     paddingRight: 8,
     borderTopColor: "#dbe3eb",
     borderTopWidth: 0.8,
   },
   verificationBox: {
-    width: "40%",
+    width: "34%",
     backgroundColor: "#f8fafc",
     borderColor: "#dbe3eb",
     borderRadius: 4,
@@ -408,46 +408,41 @@ const styles = StyleSheet.create({
   },
   verificationTitle: {
     color: "#102b46",
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: "bold",
     textAlign: "center",
     marginBottom: 4,
   },
   verificationRow: {
-    flexDirection: "row",
     alignItems: "center",
   },
   qrPanel: {
     alignItems: "center",
-    width: "31%",
+    width: "100%",
   },
   qrImage: {
-    height: 48,
-    width: 48,
-  },
-  barcodePanel: {
-    alignItems: "center",
-    width: "69%",
+    height: 52,
+    width: 52,
   },
   barcodeImage: {
-    height: 35,
-    width: 165,
+    height: 28,
+    width: 210,
   },
   verificationLabel: {
     color: "#526171",
-    fontSize: 5.8,
+    fontSize: 7,
     marginTop: 2,
     textAlign: "center",
   },
   contactTitle: {
     color: "#102b46",
-    fontSize: 8,
+    fontSize: 9.5,
     fontWeight: "bold",
     marginBottom: 2,
   },
   contactLine: {
     color: "#526171",
-    fontSize: 6.5,
+    fontSize: 7.5,
     lineHeight: 1.35,
   },
   contactMeta: {
@@ -460,11 +455,27 @@ const styles = StyleSheet.create({
     borderColor: "#dbe3eb",
     borderTopWidth: 1,
     color: "#64748b",
-    fontSize: 6.3,
+    fontSize: 6.7,
     lineHeight: 1.35,
     marginTop: 5,
     paddingTop: 4,
     textAlign: "center",
+  },
+  barcodeSection: {
+    alignItems: "center",
+    backgroundColor: "#f8fafc",
+    borderColor: "#dbe3eb",
+    borderRadius: 4,
+    borderWidth: 1,
+    marginBottom: 5,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  barcodeTitle: {
+    color: "#102b46",
+    fontSize: 8,
+    fontWeight: "bold",
+    marginBottom: 2,
   },
 });
 
@@ -663,6 +674,12 @@ export function createBookingReceiptDocument(
           </View>
         </View>
 
+        <View style={styles.barcodeSection}>
+          <Text style={styles.barcodeTitle}>বারকোড · {booking.bookingRef}</Text>
+          {/* eslint-disable-next-line jsx-a11y/alt-text */}
+          <Image src={barcodeDataUrl} style={styles.barcodeImage} />
+        </View>
+
         <Section title="হোটেল ও অতিথির তথ্য">
           <View style={styles.infoGrid}>
             <View style={[styles.infoColumn, styles.hotelCard]}>
@@ -840,21 +857,14 @@ export function createBookingReceiptDocument(
           </View>
           <View style={styles.verificationBox}>
             <Text style={styles.verificationTitle}>
-              QR কোড বা বারকোড দিয়ে বুকিং যাচাই করুন
+              QR কোড দিয়ে বুকিং যাচাই করুন
             </Text>
             <View style={styles.verificationRow}>
               <View style={styles.qrPanel}>
                 {/* React-PDF Image has no alt prop; adjacent text describes the QR. */}
                 {/* eslint-disable-next-line jsx-a11y/alt-text */}
                 <Image src={qrDataUrl} style={styles.qrImage} />
-                <Text style={styles.verificationLabel}>QR যাচাইকরণ</Text>
-              </View>
-              <View style={styles.barcodePanel}>
-                {/* eslint-disable-next-line jsx-a11y/alt-text */}
-                <Image src={barcodeDataUrl} style={styles.barcodeImage} />
-                <Text style={styles.verificationLabel}>
-                  Code 128 · {booking.bookingRef}
-                </Text>
+                <Text style={styles.verificationLabel}>QR যাচাইকরণ কোড</Text>
               </View>
             </View>
           </View>
