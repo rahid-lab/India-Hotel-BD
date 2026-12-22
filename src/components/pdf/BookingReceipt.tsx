@@ -43,7 +43,8 @@ const styles = StyleSheet.create({
     color: "#182b3d",
     fontFamily: "HindSiliguri",
     fontSize: 8.5,
-    lineHeight: 1.4,
+    // Hind Siliguri's Bengali glyphs need more than the font's ~1.62em vertical metrics.
+    lineHeight: 1.7,
   },
   header: {
     marginBottom: 6,
@@ -204,7 +205,7 @@ const styles = StyleSheet.create({
   hotelAddress: {
     color: "#435466",
     fontSize: 8.2,
-    lineHeight: 1.5,
+    lineHeight: 1.7,
   },
   verifiedBadge: {
     color: "#236943",
@@ -227,7 +228,7 @@ const styles = StyleSheet.create({
     color: "#293b4d",
     fontSize: 8,
     width: "71%",
-    lineHeight: 1.45,
+    lineHeight: 1.7,
   },
   staySection: {
     marginBottom: 7,
@@ -263,7 +264,7 @@ const styles = StyleSheet.create({
     color: "#1f2f40",
     fontSize: 8.2,
     fontWeight: "bold",
-    lineHeight: 1.45,
+    lineHeight: 1.7,
     wordBreak: "normal",
   },
   priceTable: {
@@ -370,7 +371,7 @@ const styles = StyleSheet.create({
   paymentValue: {
     color: "#24384c",
     fontSize: 8,
-    lineHeight: 1.45,
+    lineHeight: 1.7,
   },
   noteBox: {
     backgroundColor: "#f8fafc",
@@ -384,7 +385,7 @@ const styles = StyleSheet.create({
   noteText: {
     color: "#34485b",
     fontSize: 8,
-    lineHeight: 1.45,
+    lineHeight: 1.7,
   },
   footerGrid: {
     flexDirection: "row",
@@ -443,12 +444,12 @@ const styles = StyleSheet.create({
   contactLine: {
     color: "#526171",
     fontSize: 7.5,
-    lineHeight: 1.35,
+    lineHeight: 1.7,
   },
   contactMeta: {
     color: "#526171",
     fontSize: 6.5,
-    lineHeight: 1.35,
+    lineHeight: 1.7,
     marginTop: 2,
   },
   footer: {
@@ -456,7 +457,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     color: "#64748b",
     fontSize: 6.7,
-    lineHeight: 1.35,
+    lineHeight: 1.7,
     marginTop: 5,
     paddingTop: 4,
     textAlign: "center",
