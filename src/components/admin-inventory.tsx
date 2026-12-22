@@ -68,6 +68,8 @@ export function AdminInventory() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [deletingRoomId, setDeletingRoomId] = useState("");
+  const [success, setSuccess] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -117,6 +119,23 @@ export function AdminInventory() {
   }, [query, selectedData]);
 
   const summary = selectedData?.summary;
+
+  async function deleteRoom(roomId: string, roomName: string) {
+    if (!window.confirm(`“${roomName}” ইনভেন্টরি রেকর্ড স্থায়ীভাবে মুছে ফেলবেন?`)) return;
+    setDeletingRoomId(roomId);
+    setError("");
+    setSuccess("");
+    try {
+      const response = await fetch(`/api/admin/inventory/${encodeURIComponent(roomId)}`, { method: "DELETE" });
+      await readAdminResponse<Record<string, unknown>>(response, "ইনভেন্টরি মুছতে পারেনি।");
+      setSuccess("ইনভেন্টরি রেকর্ড মুছে ফেলা হয়েছে।");
+      setRefreshVersion((version) => version + 1);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "ইনভেন্টরি মুছতে পারেনি।");
+    } finally {
+      setDeletingRoomId("");
+    }
+  }
 
   return (
     <>
@@ -175,6 +194,7 @@ export function AdminInventory() {
       </div>
 
       {error && <div className="notice" role="alert">{error}</div>}
+      {success && <div className="notice notice-success" role="status">{success}</div>}
       {summary && (
         <div className="admin-stats admin-inventory-stats">
           <div className="admin-stat">
@@ -229,6 +249,14 @@ export function AdminInventory() {
                 <span className={`status-pill ${room.source === "custom" ? "" : "pending"}`}>
                   {sourceLabel(room.source)}
                 </span>
+                <button
+                  className="small-btn danger"
+                  type="button"
+                  disabled={deletingRoomId === room.id}
+                  onClick={() => void deleteRoom(room.id, `${room.hotelName} · ${room.roomName}`)}
+                >
+                  {deletingRoomId === room.id ? "মুছছে…" : "ইনভেন্টরি মুছুন"}
+                </button>
               </div>
               <div className="admin-inventory-room-meta">
                 <span>সেট করা রুম: {new Intl.NumberFormat("bn-BD").format(room.totalRooms)}</span>

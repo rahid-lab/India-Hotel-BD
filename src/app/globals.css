@@ -445,7 +445,31 @@ input[type="date"], input[type="number"], #mfs-transaction-id, #mfs-payer-phone 
 .admin-side nav a.active svg { color:#a5f3fc; filter:drop-shadow(0 0 5px rgba(103,232,249,.65)); }
 .admin-main { width:100%; min-width:0; max-width:1600px; margin-inline:auto; padding:34px clamp(22px,3vw,42px); color:#e6f6ff; }
 .admin-title { display:flex; align-items:end; justify-content:space-between; gap:20px; margin-bottom:24px; }
-.admin-title h1 { margin:0 0 6px; color:#f0fbff; font-size:30px; letter-spacing:-.7px; text-shadow:0 2px 22px rgba(34,211,238,.34); }
+.admin-title h1 {
+  margin:0 0 6px;
+  width:fit-content;
+  border:1px solid transparent;
+  background:transparent;
+  color:#f0fbff;
+  font-size:30px;
+  letter-spacing:-.7px;
+  text-shadow:
+    0 0 6px rgba(103,232,249,.92),
+    0 0 18px rgba(34,211,238,.72),
+    0 0 34px rgba(99,102,241,.48);
+  backdrop-filter:none;
+}
+.markup-hotel-input {
+  width:110px;
+  min-height:40px;
+  padding:8px 10px;
+  border:1px solid rgba(103,232,249,.55);
+  border-radius:9px;
+  color:#d9fbff;
+  background:rgba(5,18,33,.72);
+  box-shadow:0 0 16px rgba(34,211,238,.12);
+  color-scheme:dark;
+}
 .admin-title p { margin:0; color:#a5bdd0; font-size:13px; line-height:1.6; }
 .admin-card { padding:23px; border:1px solid rgba(103,232,249,.46); border-radius:18px; background:linear-gradient(145deg,rgba(10,27,46,.62),rgba(9,20,38,.48)); box-shadow:0 16px 38px rgba(0,0,0,.2),0 0 28px rgba(34,211,238,.12); backdrop-filter:blur(20px); }
 .admin-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:14px; margin-bottom:18px; }

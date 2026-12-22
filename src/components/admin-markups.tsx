@@ -16,6 +16,7 @@ export function AdminMarkups() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [hotelMarkupValues, setHotelMarkupValues] = useState<Record<string, string>>({});
 
   async function load() {
     const response = await fetch("/api/admin/markups");
@@ -49,6 +50,47 @@ export function AdminMarkups() {
     return () => { active = false; };
   }, []);
 
+  function currentHotelMarkup(hotelId: string) {
+    if (hotelMarkupValues[hotelId] !== undefined) return hotelMarkupValues[hotelId];
+    const rule = rules.find((item) =>
+      item.applyTo === "hotel" &&
+      item.targetId === hotelId &&
+      item.isActive,
+    );
+    return String(rule?.value ?? 10);
+  }
+
+  async function saveHotelMarkup(hotelId: string) {
+    const numericValue = Number(currentHotelMarkup(hotelId));
+    if (!Number.isFinite(numericValue) || numericValue < 0 || numericValue > 100000) {
+      setError("Markup ০ থেকে ১,০০,০০০ শতাংশের মধ্যে দিন।");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setSuccess("");
+    try {
+      const response = await fetch("/api/admin/markups", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          applyTo: "hotel",
+          targetId: hotelId,
+          markupType: "percentage",
+          value: numericValue,
+          isActive: true,
+        }),
+      });
+      await readAdminResponse<{ rule: Rule }>(response, "হোটেলের markup সংরক্ষণ হয়নি।");
+      await load();
+      setSuccess("হোটেলভিত্তিক markup সংরক্ষণ হয়েছে।");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "হোটেলের markup সংরক্ষণ হয়নি।");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function addRule(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(""); setSuccess("");
     try {
@@ -80,6 +122,34 @@ export function AdminMarkups() {
       <div className="admin-title"><div><h1>মূল্য নির্ধারণ ও সমন্বয়</h1><p>হোটেলভিত্তিক default markup ১০%; এখান থেকে যেকোনো হোটেলের শতাংশ আলাদা করে বদলান।</p></div></div>
       {error && <div className="notice" role="alert" style={{ marginBottom: 16 }}>{error}</div>}
       {success && <div className="notice notice-success" role="status" style={{ marginBottom: 16 }}>{success}</div>}
+      <section className="admin-card admin-section">
+        <h2 style={{ marginTop: 0 }}>প্রতিটি হোটেলের markup</h2>
+        {!hotels.length ? <div className="empty-state">কোনো হোটেল পাওয়া যায়নি।</div> : (
+          <div className="table-wrap">
+            <table className="booking-table">
+              <thead><tr><th>হোটেল</th><th>শহর</th><th>Markup (%)</th><th>করণীয়</th></tr></thead>
+              <tbody>{hotels.map((hotel) => (
+                <tr key={hotel.id}>
+                  <td><strong>{hotel.name}</strong></td>
+                  <td>{hotel.city}</td>
+                  <td>
+                    <input
+                      className="markup-hotel-input"
+                      type="number"
+                      min="0"
+                      max="100000"
+                      step=".01"
+                      value={currentHotelMarkup(hotel.id)}
+                      onChange={(event) => setHotelMarkupValues((current) => ({ ...current, [hotel.id]: event.target.value }))}
+                    />
+                  </td>
+                  <td><button className="small-btn" type="button" disabled={busy} onClick={() => void saveHotelMarkup(hotel.id)}>সংরক্ষণ</button></td>
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        )}
+      </section>
       <section className="admin-card">
         <h2 style={{ marginTop: 0 }}>markup সমন্বয় যোগ / সম্পাদনা</h2>
         <form className="admin-form-grid" onSubmit={addRule}>
