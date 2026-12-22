@@ -290,6 +290,28 @@ input[type="date"], input[type="number"], #mfs-transaction-id, #mfs-payer-phone 
 .auth-switch { margin: 18px 0 0 !important; color: var(--muted); font-size: 13px; }
 .auth-switch a { color: var(--green); font-weight: 700; }
 .form-stack { display: grid; gap: 15px; }
+.checkout-form {
+  padding: 23px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 16px 38px rgba(27,55,39,.12);
+  backdrop-filter: none;
+}
+.checkout-form .field input,
+.checkout-form .field select,
+.checkout-form .field textarea {
+  background: #fff;
+  -webkit-text-fill-color: var(--ink);
+  color-scheme: light;
+}
+.checkout-form .field input:-webkit-autofill,
+.checkout-form .field input:-webkit-autofill:hover,
+.checkout-form .field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink);
+  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  box-shadow: 0 0 0 1000px #fff inset;
+}
 .auth-method-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .auth-method-switch .btn { min-height: 46px; }
 .auth-method-switch .btn svg { flex: none; }

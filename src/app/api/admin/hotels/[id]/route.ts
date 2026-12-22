@@ -20,7 +20,7 @@ export async function PATCH(
   if (!parsed.success || Object.keys(parsed.data || {}).length === 0) {
     return NextResponse.json({ error: "পরিবর্তনের তথ্য দিন।" }, { status: 400 });
   }
-  const { images, amenities, rooms, ...hotelData } = parsed.data;
+  const { images, amenities, rooms, markupPercent, ...hotelData } = parsed.data;
   try {
     const hotel = await prisma.$transaction(async (transaction) => {
       const current = await transaction.hotel.findUnique({
@@ -61,12 +61,42 @@ export async function PATCH(
         });
       }
 
+      if (markupPercent !== undefined) {
+        const existingMarkup = await transaction.markupRule.findFirst({
+          where: { applyTo: "hotel", targetId: id },
+          orderBy: { createdAt: "desc" },
+        });
+        if (existingMarkup) {
+          await transaction.markupRule.update({
+            where: { id: existingMarkup.id },
+            data: {
+              markupType: "percentage",
+              value: markupPercent,
+              isActive: true,
+            },
+          });
+        } else {
+          await transaction.markupRule.create({
+            data: {
+              applyTo: "hotel",
+              targetId: id,
+              markupType: "percentage",
+              value: markupPercent,
+              isActive: true,
+            },
+          });
+        }
+      }
+
       const updated = await transaction.hotel.findUnique({
         where: { id },
         include: { rooms: true },
       });
       if (!updated) throw new HotelNotFoundError();
-      return serializeHotel(updated);
+      return {
+        ...serializeHotel(updated),
+        ...(markupPercent === undefined ? {} : { markupPercent }),
+      };
     });
     return NextResponse.json({ hotel });
   } catch (error) {

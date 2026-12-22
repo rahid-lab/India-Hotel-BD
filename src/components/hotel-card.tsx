@@ -35,6 +35,7 @@ export type Hotel = {
   amenities: string[];
   verified: boolean;
   source?: string;
+  markupPercent?: number;
   snapshotIsCached?: boolean;
   createdAt?: Date | string;
   rooms: HotelRoom[];

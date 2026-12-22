@@ -25,6 +25,7 @@ const hotelSchema = z.object({
   description: z.string().trim().min(10).max(600),
   starRating: z.number().int().min(1).max(5),
   rating: z.number().min(0).max(10).default(8),
+  markupPercent: z.number().finite().min(0).max(100_000).default(10),
   image: imageUrlSchema.optional(),
   images: z.array(imageUrlSchema).min(1).max(10).optional(),
   amenities: z.array(z.string().trim().min(1).max(40)).max(15),
@@ -48,6 +49,7 @@ const validationMessages: Record<string, string> = {
   images: "অন্তত একটি ছবি আপলোড করুন।",
   amenities: "সর্বোচ্চ ১৫টি সুবিধা দিন; প্রতিটি ১–৪০ অক্ষর হতে হবে।",
   basePriceINR: "প্রতি রাতের মূল্য ১ থেকে ১,০০,০০,০০০ INR-এর মধ্যে দিন।",
+  markupPercent: "হোটেলের markup ০ থেকে ১,০০,০০০ শতাংশের মধ্যে দিন।",
 };
 
 export async function GET() {
@@ -57,7 +59,28 @@ export async function GET() {
     include: { rooms: true },
     orderBy: { createdAt: "desc" },
   });
-  return NextResponse.json({ hotels: hotels.map(serializeHotel) });
+  const hotelRules = hotels.length
+    ? await prisma.markupRule.findMany({
+        where: {
+          applyTo: "hotel",
+          isActive: true,
+          targetId: { in: hotels.map((hotel) => hotel.id) },
+        },
+        orderBy: { createdAt: "desc" },
+      })
+    : [];
+  const markupByHotel = new Map<string, number>();
+  for (const rule of hotelRules) {
+    if (rule.targetId && !markupByHotel.has(rule.targetId)) {
+      markupByHotel.set(rule.targetId, Number(rule.value.toString()));
+    }
+  }
+  return NextResponse.json({
+    hotels: hotels.map((hotel) => ({
+      ...serializeHotel(hotel),
+      markupPercent: markupByHotel.get(hotel.id) ?? 10,
+    })),
+  });
 }
 
 export async function POST(request: Request) {
@@ -89,33 +112,48 @@ export async function POST(request: Request) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "") || "hotel";
   const slug = `${slugBase}-${crypto.randomUUID().slice(0, 6)}`;
-  const hotel = await prisma.hotel.create({
-    data: {
-      slug,
-      name: input.name,
-      nameBn: input.nameBn,
-      city: input.city,
-      state: input.state,
-      district: input.district,
-      address: input.address,
-      description: input.description,
-      starRating: input.starRating,
-      rating: input.rating,
-      image: images[0],
-      images: JSON.stringify(images),
-      amenities: JSON.stringify(input.amenities),
-      source: "custom",
-      rooms: {
-        create: {
-          name: "Standard Room",
-          description: "Comfortable room",
-          basePriceINR: input.basePriceINR,
-          maxGuests: 2,
-          totalRooms: 5,
+  const hotel = await prisma.$transaction(async (transaction) => {
+    const created = await transaction.hotel.create({
+      data: {
+        slug,
+        name: input.name,
+        nameBn: input.nameBn,
+        city: input.city,
+        state: input.state,
+        district: input.district,
+        address: input.address,
+        description: input.description,
+        starRating: input.starRating,
+        rating: input.rating,
+        image: images[0],
+        images: JSON.stringify(images),
+        amenities: JSON.stringify(input.amenities),
+        source: "custom",
+        rooms: {
+          create: {
+            name: "Standard Room",
+            description: "Comfortable room",
+            basePriceINR: input.basePriceINR,
+            maxGuests: 2,
+            totalRooms: 5,
+          },
         },
       },
-    },
-    include: { rooms: true },
+      include: { rooms: true },
+    });
+    await transaction.markupRule.create({
+      data: {
+        applyTo: "hotel",
+        targetId: created.id,
+        markupType: "percentage",
+        value: input.markupPercent,
+        isActive: true,
+      },
+    });
+    return created;
   });
-  return NextResponse.json({ hotel: serializeHotel(hotel) }, { status: 201 });
+  return NextResponse.json(
+    { hotel: { ...serializeHotel(hotel), markupPercent: input.markupPercent } },
+    { status: 201 },
+  );
 }

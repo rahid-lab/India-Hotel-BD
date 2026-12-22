@@ -289,7 +289,7 @@ export function CheckoutForm({
       {error && <div className="notice" role="alert">{error}</div>}
       {!hotel ? <div className="loading-box">বুকিংয়ের তথ্য লোড হচ্ছে…</div> : (
         <div className="detail-content" style={{ paddingTop: 0 }}>
-          <form className="admin-card form-stack" onSubmit={placeBooking}>
+          <form className="checkout-form form-stack" onSubmit={placeBooking}>
             <div>
               <span className="kicker">১ · অতিথির তথ্য</span>
               <h2 style={{ margin: "8px 0 0" }}>কে থাকবেন?</h2>

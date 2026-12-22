@@ -28,6 +28,7 @@ export const hotelUpdateSchema = z.object({
   rating: z.number().finite().min(0).max(10).optional(),
   reviewCount: z.number().int().min(0).max(10_000_000).optional(),
   verified: z.boolean().optional(),
+  markupPercent: z.number().finite().min(0).max(100_000).optional(),
   images: z.array(imageUrlSchema).max(10).optional(),
   amenities: z.array(z.string().trim().min(1).max(40)).max(15).optional(),
   rooms: z.array(roomUpdateSchema).max(30).optional(),

@@ -2,6 +2,8 @@ import type { Hotel } from "@/components/hotel-card";
 
 type MarkupValue = number | { toString(): string };
 
+export const DEFAULT_MARKUP_PERCENT = 10;
+
 export type PricingMarkupRule = {
   applyTo: string;
   targetId: string | null;
@@ -15,15 +17,24 @@ function numericValue(value: MarkupValue) {
 
 export function selectMarkupRule(
   rules: readonly PricingMarkupRule[],
-  hotel: Pick<Hotel, "district" | "source">,
+  hotel: Pick<Hotel, "id" | "district" | "source">,
 ) {
   return (
+    rules.find((rule) =>
+      rule.applyTo === "hotel" &&
+      rule.targetId === hotel.id,
+    ) ||
     rules.find((rule) =>
       rule.applyTo === "district" &&
       rule.targetId?.toLowerCase() === hotel.district.toLowerCase(),
     ) ||
     rules.find((rule) => rule.applyTo === "source" && rule.targetId === hotel.source) ||
-    rules.find((rule) => rule.applyTo === "all")
+    rules.find((rule) => rule.applyTo === "all") || {
+      applyTo: "all",
+      targetId: null,
+      markupType: "percentage",
+      value: DEFAULT_MARKUP_PERCENT,
+    }
   );
 }
 

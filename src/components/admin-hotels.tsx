@@ -12,7 +12,7 @@ import type { District, State } from "@/lib/location-service";
 type NewHotel = {
   name: string; nameBn: string; city: string; state: string; district: string;
   address: string; description: string; starRating: number; images: string[];
-  amenities: string; basePriceINR: number;
+  amenities: string; basePriceINR: number; markupPercent: number;
 };
 
 type EditableRoom = Pick<HotelRoom, "id" | "basePriceINR" | "maxGuests" | "totalRooms">;
@@ -28,6 +28,7 @@ type EditHotelForm = {
   rating: number;
   reviewCount: number;
   verified: boolean;
+  markupPercent: number;
   images: string[];
   amenities: string;
   rooms: EditableRoom[];
@@ -43,7 +44,7 @@ function hotelSourceLabel(source?: string) {
 const emptyHotel: NewHotel = {
   name: "", nameBn: "", city: "", state: "", district: "",
   address: "", description: "", starRating: 3, images: [],
-  amenities: "ওয়াই-ফাই, রেস্তোরাঁ", basePriceINR: 3500,
+  amenities: "ওয়াই-ফাই, রেস্তোরাঁ", basePriceINR: 3500, markupPercent: 10,
 };
 
 const emptyEditHotel: EditHotelForm = {
@@ -58,6 +59,7 @@ const emptyEditHotel: EditHotelForm = {
   rating: 0,
   reviewCount: 0,
   verified: false,
+  markupPercent: 10,
   images: [],
   amenities: "",
   rooms: [],
@@ -235,6 +237,7 @@ export function AdminHotels() {
       rating: hotel.rating,
       reviewCount: hotel.reviewCount,
       verified: hotel.verified,
+      markupPercent: hotel.markupPercent ?? 10,
       images: (hotel.images?.length ? hotel.images : hotel.image ? [hotel.image] : [])
         .filter((image) => image.startsWith("https://")),
       amenities: hotel.amenities.join(", "),
@@ -362,13 +365,14 @@ export function AdminHotels() {
         {loading ? <p>হোটেল লোড হচ্ছে…</p> : filtered.length ? (
           <div className="table-wrap">
             <table className="booking-table">
-              <thead><tr><th>হোটেল</th><th>রাজ্য / জেলা / শহর</th><th>তারকা</th><th>শুরুর দাম (INR)</th><th>উৎস / যাচাইকরণ</th><th>করণীয়</th></tr></thead>
+              <thead><tr><th>হোটেল</th><th>রাজ্য / জেলা / শহর</th><th>তারকা</th><th>শুরুর দাম (INR)</th><th>Markup</th><th>উৎস / যাচাইকরণ</th><th>করণীয়</th></tr></thead>
               <tbody>{filtered.map((hotel) => (
                 <tr key={hotel.id}>
                   <td><strong>{hotel.name}</strong><br /><span className="hotel-location">{hotel.nameBn}</span></td>
                   <td>{hotel.city}<br /><span className="hotel-location">{[hotel.district, hotel.state].filter(Boolean).join(" · ")}</span></td>
                   <td>{"★".repeat(hotel.starRating)}</td>
                   <td>₹ {new Intl.NumberFormat("en-IN").format(Math.min(...hotel.rooms.map((room) => room.basePriceINR)))}</td>
+                  <td>{new Intl.NumberFormat("bn-BD", { maximumFractionDigits: 2 }).format(hotel.markupPercent ?? 10)}%</td>
                   <td><span className="status-pill">{hotelSourceLabel(hotel.source)}</span><br /><span className="hotel-location">{hotel.verified ? "যাচাইকৃত" : "যাচাই বাকি"}</span></td>
                   <td><div className="table-actions"><button className="small-btn" onClick={() => setViewingHotel(hotel)}>বিস্তারিত</button><button className="small-btn" onClick={() => startEditing(hotel)}>সম্পাদনা</button><button className="small-btn danger" onClick={() => void deleteHotel(hotel)}>মুছুন</button></div></td>
                 </tr>
@@ -391,6 +395,7 @@ export function AdminHotels() {
             { label: "ঠিকানা", value: viewingHotel.address },
             { label: "বিবরণ", value: viewingHotel.description },
             { label: "তারকা / রেটিং", value: `${viewingHotel.starRating} ★ · ${viewingHotel.rating}/10` },
+            { label: "এই হোটেলের markup", value: `${new Intl.NumberFormat("bn-BD", { maximumFractionDigits: 2 }).format(viewingHotel.markupPercent ?? 10)}%` },
             { label: "রিভিউ", value: viewingHotel.reviewCount },
             { label: "উৎস", value: viewingHotel.source ?? "—" },
             { label: "যাচাইকরণ", value: viewingHotel.verified ? "যাচাইকৃত" : "যাচাই বাকি" },
@@ -477,6 +482,7 @@ export function AdminHotels() {
             </select></div>
             <div className="field"><label htmlFor="new-star">তারকা রেটিং</label><select id="new-star" value={form.starRating} onChange={(event) => setForm({ ...form, starRating: Number(event.target.value) })}>{[1,2,3,4,5].map((value) => <option key={value} value={value}>{value} তারকা</option>)}</select></div>
             <div className="field"><label htmlFor="new-price">শুরুর দাম (INR/রাত)</label><input id="new-price" type="number" min="1" max="10000000" value={form.basePriceINR} onChange={(event) => setForm({ ...form, basePriceINR: Number(event.target.value) })} required /></div>
+            <div className="field"><label htmlFor="new-markup">এই হোটেলের markup (%)</label><input id="new-markup" type="number" min="0" max="100000" step=".01" value={form.markupPercent} onChange={(event) => setForm({ ...form, markupPercent: Number(event.target.value) })} required /><small>শুরুর default ১০%; ০ দিলে কোনো markup যোগ হবে না।</small></div>
             <div className="field full"><label htmlFor="new-description">বিবরণ</label><textarea id="new-description" rows={3} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} required minLength={10} maxLength={600} /></div>
             <div className="field full">
               <label>হোটেলের ছবি</label>
@@ -554,6 +560,7 @@ export function AdminHotels() {
           <div className="field"><label htmlFor="edit-hotel-city">শহর</label><input id="edit-hotel-city" value={editForm.city} onChange={(event) => setEditForm({ ...editForm, city: event.target.value })} minLength={2} maxLength={80} required /></div>
           <div className="field"><label htmlFor="edit-hotel-address">ঠিকানা</label><input id="edit-hotel-address" value={editForm.address} onChange={(event) => setEditForm({ ...editForm, address: event.target.value })} minLength={5} maxLength={200} required /></div>
           <div className="field"><label htmlFor="edit-hotel-stars">তারকা</label><select id="edit-hotel-stars" value={editForm.starRating} onChange={(event) => setEditForm({ ...editForm, starRating: Number(event.target.value) })}>{[0, 1, 2, 3, 4, 5].map((value) => <option key={value} value={value}>{value === 0 ? "তথ্য নেই" : `${value} তারকা`}</option>)}</select></div>
+          <div className="field"><label htmlFor="edit-hotel-markup">এই হোটেলের markup (%)</label><input id="edit-hotel-markup" type="number" min="0" max="100000" step=".01" value={editForm.markupPercent} onChange={(event) => setEditForm({ ...editForm, markupPercent: Number(event.target.value) })} required /><small>শুধু এই হোটেলের নতুন বুকিংয়ে প্রযোজ্য।</small></div>
           <div className="field"><label htmlFor="edit-hotel-rating">রেটিং / ১০</label><input id="edit-hotel-rating" type="number" min="0" max="10" step=".1" value={editForm.rating} onChange={(event) => setEditForm({ ...editForm, rating: Number(event.target.value) })} required /></div>
           <div className="field"><label htmlFor="edit-hotel-review-count">রিভিউ সংখ্যা</label><input id="edit-hotel-review-count" type="number" min="0" max="10000000" step="1" value={editForm.reviewCount} onChange={(event) => setEditForm({ ...editForm, reviewCount: Number(event.target.value) })} required /></div>
           <div className="field"><label htmlFor="edit-hotel-amenities">সুবিধা (কমা দিয়ে লিখুন)</label><input id="edit-hotel-amenities" value={editForm.amenities} onChange={(event) => setEditForm({ ...editForm, amenities: event.target.value })} /><small>সর্বোচ্চ ১৫টি সুবিধা।</small></div>
